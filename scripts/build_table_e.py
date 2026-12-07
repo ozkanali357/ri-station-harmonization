@@ -200,6 +200,7 @@ def build_note(cov_df: pd.DataFrame, concepts: pd.DataFrame, summary: dict[str, 
     L.append("")
     L.append("## Caveats\n")
     L.append(f"- Single fetch dated {FETCH_DATE}; ICOS 541 stations, ACTRIS 1,524 facilities (committed counts in `outputs/widened_fetch_run.json`).")
+    L.append("- Different populations: DEIMS fill rates cover the 20 Finnish sites only, while ICOS (541 stations) and ACTRIS (1,524 facilities) cover the full widened fetch. Do not quote their medians side by side.")
     L.append("- Coverage means a path is present with a non-empty value (`None`, empty string and null do not count), not that the content is correct.")
     L.append("- DEIMS has a richer detail endpoint, so raw row counts compare API verbosity, not metadata quality.")
     L.append("- DEIMS `excluded_by_rule` rows are present in the source but withheld by the prose/contact/geometry rule; they are not counted as populated, so DEIMS coverage is a lower bound on what the source offers.")

@@ -41,6 +41,7 @@ Records with a non-empty value divided by records in the fetch; per-row values a
 ## Caveats
 
 - Single fetch dated 2026-12-07; ICOS 541 stations, ACTRIS 1,524 facilities (committed counts in `outputs/widened_fetch_run.json`).
+- Different populations: DEIMS fill rates cover the 20 Finnish sites only, while ICOS (541 stations) and ACTRIS (1,524 facilities) cover the full widened fetch. Do not quote their medians side by side.
 - Coverage means a path is present with a non-empty value (`None`, empty string and null do not count), not that the content is correct.
 - DEIMS has a richer detail endpoint, so raw row counts compare API verbosity, not metadata quality.
 - DEIMS `excluded_by_rule` rows are present in the source but withheld by the prose/contact/geometry rule; they are not counted as populated, so DEIMS coverage is a lower bound on what the source offers.
