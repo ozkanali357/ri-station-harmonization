@@ -36,6 +36,12 @@ from scripts import widened_field_coverage as cov  # noqa: E402
 TABLE_A = ROOT / "outputs" / "site_terms_fields.csv"
 WIDENED_ROWS = ROOT / "outputs" / "widened_fetch_table_a_rows.csv"
 WIDENED_RUN = ROOT / "outputs" / "widened_fetch_run.json"
+ICOS_DIR = cov.ICOS_DIR
+ACTRIS_DIR = cov.ACTRIS_DIR
+OUT_FILL_FINLAND = ROOT / "outputs" / "table_e_fill_rates_finland.csv"
+OUT_NOTE_FINLAND = ROOT / "outputs" / "table_e_note_finland.md"
+FINLAND_BOX = (59.8, 70.1, 19.5, 31.6)
+ICOS_CPMETA = "http://meta.icos-cp.eu/ontologies/cpmeta/"
 RAW_DEIMS = ROOT / "data" / "raw" / "deims_detail"
 OUT_COVERAGE = ROOT / "outputs" / "table_e_row_coverage.csv"
 OUT_CONCEPTS = ROOT / "outputs" / "table_e_concepts.csv"
@@ -210,20 +216,111 @@ def build_note(cov_df: pd.DataFrame, concepts: pd.DataFrame, summary: dict[str, 
     return "\n".join(L) + "\n"
 
 
+def _in_box(lat: float, lon: float) -> bool:
+    return FINLAND_BOX[0] <= lat <= FINLAND_BOX[1] and FINLAND_BOX[2] <= lon <= FINLAND_BOX[3]
+
+
+def filter_icos_finland(recs: dict) -> tuple[dict, dict, dict]:
+    fi_kept, union_kept, box_only, n_box = {}, {}, [], 0
+    for u, d in recs.items():
+        cc = (d.get(ICOS_CPMETA + "countryCode") or [""])[0].strip().upper()
+        la, lo = d.get(ICOS_CPMETA + "hasLatitude", []), d.get(ICOS_CPMETA + "hasLongitude", [])
+        fi, box = cc == "FI", bool(la and lo) and _in_box(float(la[0]), float(lo[0]))
+        n_box += box
+        if fi: fi_kept[u] = d
+        if fi or box: union_kept[u] = d
+        if box and not fi:
+            sid = (d.get(ICOS_CPMETA + "hasStationId") or [u.rsplit("/", 1)[-1]])[0]
+            box_only.append((cc or "EMPTY", sid))
+    by_cc = {k: sum(1 for c, _ in box_only if c == k) for k in sorted({c for c, _ in box_only})}
+    return fi_kept, union_kept, {"total": len(recs), "country_fi": len(fi_kept), "in_box": n_box,
+            "union": len(union_kept), "box_only_by_country": by_cc, "box_only_ids": sorted(s for _, s in box_only)}
+
+
+def filter_actris_finland(recs: dict) -> tuple[dict, dict, dict]:
+    fi_kept, union_kept, box_only, n_box = {}, {}, [], 0
+    for fid, r in recs.items():
+        cc = (r.get("country_code") or "").strip().upper()
+        c = (r.get("location") or {}).get("coordinates") or []
+        fi, box = cc == "FI", len(c) >= 2 and _in_box(float(c[1]), float(c[0]))
+        n_box += box
+        if fi: fi_kept[fid] = r
+        if fi or box: union_kept[fid] = r
+        if box and not fi: box_only.append((cc or "EMPTY", fid))
+    by_cc = {k: sum(1 for c, _ in box_only if c == k) for k in sorted({c for c, _ in box_only})}
+    return fi_kept, union_kept, {"total": len(recs), "country_fi": len(fi_kept), "in_box": n_box,
+            "union": len(union_kept), "box_only_by_country": by_cc, "box_only_ids": sorted(s for _, s in box_only)}
+
+
+def finland_widened_rows(table_a: pd.DataFrame, icos_kept: dict, actris_kept: dict) -> pd.DataFrame:
+    icos_f = {u: {p: any(cov.has_value(o) for o in objs) for p, objs in preds.items()}
+              for u, preds in icos_kept.items()}
+    act_f = {i: cov.record_path_flags(r) for i, r in actris_kept.items()}
+    counts = {"ICOS": cov.count_paths(icos_f, set()), "ACTRIS": cov.count_paths(act_f, set())}
+    for ri, n in (("ICOS", len(icos_kept)), ("ACTRIS", len(actris_kept))):
+        if counts[ri].empty:
+            counts[ri] = pd.DataFrame([{"path": "", "n_records": 0, "n_with_value": 0, "n_records_total": n,
+                                        "n_paired": 0, "n_paired_with_value": 0, "n_paired_total": 0}])
+    return cov.rows_for_table_a(table_a, counts)
+
+
+def _md_fill_table(fsum: pd.DataFrame, counts: dict[str, int | None]) -> list[str]:
+    rows = ["| RI | records | populated rows | median fill rate | rows at 100% | rows below 50% |",
+            "|---|---|---|---|---|---|"]
+    for r in fsum.itertuples():
+        tot = counts[r.ri]
+        med = "not computed" if pd.isna(r.median_fill_rate) else f"{r.median_fill_rate:.1%}"
+        rows.append(f"| {r.ri} | {tot if tot is not None else 'not computed'} | {r.populated_rows_with_fill_rate} | "
+                    f"{med} | {r.rows_fill_rate_1} | {r.rows_fill_rate_below_0_5} |")
+    return rows
+
+
+def build_finland_note(f_fi: pd.DataFrame, f_un: pd.DataFrame, stats: dict[str, dict], deims_n: int | None) -> str:
+    b0, b1, b2, b3 = FINLAND_BOX
+    ic, ac = stats["ICOS"], stats["ACTRIS"]
+    L = [f"# Table E (Finland-only): record fill rates (single fetch dated {FETCH_DATE})\n",
+         "Headline rule: `country == 'FI'` for ICOS and ACTRIS, and the 20 Finnish sites for DEIMS.\n"]
+    L.append("## Box-only country breakdown\n")
+    L.append(f"Bounding box: `lat` [{b0}, {b1}], `lon` [{b2}, {b3}]. All box-only records (`in_box` and `country != 'FI'`) are foreign:\n")
+    L.append(f"- ICOS box-only (12): {ic['box_only_by_country']}, IDs: {', '.join(ic['box_only_ids'])}")
+    L.append(f"- ACTRIS box-only (40): {ac['box_only_by_country']}, IDs: {', '.join(ac['box_only_ids'])}\n")
+    L.append("## 1. Headline rule: country == 'FI'\n")
+    L.extend(_md_fill_table(f_fi, {"DEIMS": deims_n, "ICOS": ic["country_fi"], "ACTRIS": ac["country_fi"]}))
+    L.append("\n## 2. Sensitivity check: country == 'FI' OR in bounding box\n")
+    L.extend(_md_fill_table(f_un, {"DEIMS": deims_n, "ICOS": ic["union"], "ACTRIS": ac["union"]}))
+    return "\n".join(L) + "\n"
+
+
+def run_finland_only(table_a: pd.DataFrame, deims_counts: dict[str, int] | None, deims_total: int | None) -> int:
+    for p in (ICOS_DIR / "manifest.json", ACTRIS_DIR / "manifest.json"):
+        if not p.exists():
+            sys.exit(f"missing {p.relative_to(ROOT)}")
+    i_fi, i_un, ic = filter_icos_finland(cov.icos_records(ICOS_DIR))
+    a_fi, a_un, ac = filter_actris_finland(cov.actris_records(ACTRIS_DIR))
+    fill_fi = fill_rates(table_a, finland_widened_rows(table_a, i_fi, a_fi), deims_counts, deims_total)
+    fill_un = fill_rates(table_a, finland_widened_rows(table_a, i_un, a_un), deims_counts, deims_total)
+    f_fi, f_un = fill_summary(fill_fi), fill_summary(fill_un)
+    fill_fi.to_csv(OUT_FILL_FINLAND, index=False)
+    note = build_finland_note(f_fi, f_un, {"ICOS": ic, "ACTRIS": ac}, deims_total)
+    OUT_NOTE_FINLAND.write_text(note, encoding="utf-8")
+    print("Headline (country==FI):\n", f_fi.to_string(index=False))
+    print("Union (FI or box):\n", f_un.to_string(index=False))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--concept-map", type=Path, help="CSV ri,canonical_concept,concept_group (optional)")
+    ap.add_argument("--finland-only", action="store_true")
     args = ap.parse_args(argv)
 
-    for needed in (TABLE_A, WIDENED_ROWS, WIDENED_RUN):
+    for needed in (TABLE_A,):
         if not needed.exists():
             sys.exit(f"missing {needed.relative_to(ROOT)}")
     table_a = pd.read_csv(TABLE_A, keep_default_na=False)
     leftover = table_a[table_a.status == "not_in_cached_response"]
     if len(leftover):
         sys.exit(f"{len(leftover)} rows still have status not_in_cached_response: run scripts/refresh_table_a_status.py first")
-    widened_rows = pd.read_csv(WIDENED_ROWS, keep_default_na=False)
-    widened_run = json.loads(WIDENED_RUN.read_text(encoding="utf-8"))
     concept_map = pd.read_csv(args.concept_map, keep_default_na=False) if args.concept_map else None
 
     not_computed, anomalies = [], []
@@ -237,6 +334,12 @@ def main(argv: list[str] | None = None) -> int:
         not_computed.append("DEIMS fill rates: `data/raw/deims_detail/*.json` (git-ignored raw cache) is absent in this "
                             "checkout; run the script where it exists to fill the DEIMS cells.")
 
+    if args.finland_only:
+        return run_finland_only(table_a, deims_counts, deims_total)
+    for n in (WIDENED_ROWS, WIDENED_RUN):
+        if not n.exists(): sys.exit(f"missing {n.relative_to(ROOT)}")
+    widened_rows = pd.read_csv(WIDENED_ROWS, keep_default_na=False)
+    widened_run = json.loads(WIDENED_RUN.read_text(encoding="utf-8"))
     cov_df = row_coverage(table_a)
     concepts = concept_table(table_a, concept_map)
     summary = concept_summary(concepts)

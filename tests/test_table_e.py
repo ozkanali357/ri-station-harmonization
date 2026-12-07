@@ -259,3 +259,21 @@ def test_committed_table_e_outputs_hold_no_emails_or_values():
     for name in ("table_e_row_coverage.csv", "table_e_concepts.csv", "table_e_fill_rates.csv",
                  "table_e_note.md", "table_e_run.json", "table_a_declared_fields.csv"):
         assert not email.search((ROOT / "outputs" / name).read_text(encoding="utf-8")), name
+
+
+def test_finland_filter_keeps_fi_country_and_box_only():
+    P = te.ICOS_CPMETA
+    icos = {
+        "u_fi": {P + "countryCode": ["FI"], P + "hasLatitude": ["59.78"], P + "hasLongitude": ["21.37"]},
+        "u_box": {P + "countryCode": ["SE"], P + "hasLatitude": ["64.25"], P + "hasLongitude": ["19.77"]},
+        "u_out": {P + "countryCode": ["DE"], P + "hasLatitude": ["51.0"], P + "hasLongitude": ["10.0"]},
+    }
+    fi_i, un_i, st_i = te.filter_icos_finland(icos)
+    assert set(fi_i) == {"u_fi"} and set(un_i) == {"u_fi", "u_box"}
+    actris = {
+        "a_fi": {"country_code": "FI", "location": {"coordinates": [21.38, 59.78]}},
+        "a_box": {"country_code": "SE", "location": {"coordinates": [19.77, 64.25]}},
+        "a_out": {"country_code": "AT", "location": {"coordinates": [12.96, 47.05]}},
+    }
+    fi_a, un_a, st_a = te.filter_actris_finland(actris)
+    assert set(fi_a) == {"a_fi"} and set(un_a) == {"a_fi", "a_box"}
