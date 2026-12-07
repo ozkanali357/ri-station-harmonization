@@ -64,9 +64,9 @@ def test_header_per_ri_counts_and_notes():
     assert "Filled" in html_text
     assert "Empty" in html_text
 
-    # Per-RI counts from Table A (DEIMS 81/81/64/17, ICOS 20/20/7/13, ACTRIS 16/16/13/3)
+    # Per-RI counts from the refreshed Table A (DEIMS 81/81/64/17, ICOS 20/20/20/0, ACTRIS 16/16/13/3)
     assert "<td><strong>DEIMS</strong></td><td>81</td><td>81</td><td>64</td><td>17</td>" in html_text
-    assert "<td><strong>ICOS</strong></td><td>20</td><td>20</td><td>7</td><td>13</td>" in html_text
+    assert "<td><strong>ICOS</strong></td><td>20</td><td>20</td><td>20</td><td>0</td>" in html_text
     assert "<td><strong>ACTRIS</strong></td><td>16</td><td>16</td><td>13</td><td>3</td>" in html_text
 
     # Header shows the "proposed, not confirmed (#4)" note

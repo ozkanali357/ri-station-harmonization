@@ -44,6 +44,7 @@ Columns:
 - `status` — one of:
   - `populated` — Table B has values for this field
   - `not_in_cached_response` — the cached source does not return this field (per PM 2026-11-11). Ensures no RI reads as "lacks the field" — it's the cache that lacks it, not the RI.
+    Superseded for ICOS and ACTRIS after the widened fetch of 2026-12-07 (`scripts/refresh_table_a_status.py`): every such row is now `populated` (a record has a non-empty value), `empty_in_source` (the source declares the field, no record has a value) or `not_offered` (no such path, not declared). `not_in_cached_response` no longer appears in `site_terms_fields.csv`.
   - `excluded_by_rule` — the field **is** in the cached data but was demoted by an allowlist rule (prose / contact / container / URL / geometry / narrative-over-80-chars). Distinguishes "deliberately not committed" from "missing."
 - `licence` — per-RI, see §9
 

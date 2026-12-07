@@ -1,0 +1,174 @@
+{
+  "script": "scripts/refresh_table_a_status.py",
+  "inputs": [
+    "outputs/widened_fetch_table_a_rows.csv",
+    "outputs/widened_fetch_paths.csv",
+    "outputs/table_a_declared_fields.csv"
+  ],
+  "status_vocabulary": [
+    "populated",
+    "empty_in_source",
+    "not_offered",
+    "excluded_by_rule"
+  ],
+  "rows": 117,
+  "status_counts": [
+    {
+      "ri": "ACTRIS",
+      "status": "empty_in_source",
+      "n": 3
+    },
+    {
+      "ri": "ACTRIS",
+      "status": "populated",
+      "n": 13
+    },
+    {
+      "ri": "DEIMS",
+      "status": "excluded_by_rule",
+      "n": 17
+    },
+    {
+      "ri": "DEIMS",
+      "status": "populated",
+      "n": 64
+    },
+    {
+      "ri": "ICOS",
+      "status": "populated",
+      "n": 20
+    }
+  ],
+  "changes": [
+    {
+      "ri": "ICOS",
+      "canonical_concept": "22-rdf-syntax-ns#type",
+      "from": "not_in_cached_response",
+      "to": "populated",
+      "n_with_value": 541,
+      "n_total": 541
+    },
+    {
+      "ri": "ICOS",
+      "canonical_concept": "dcat#theme",
+      "from": "not_in_cached_response",
+      "to": "populated",
+      "n_with_value": 153,
+      "n_total": 541
+    },
+    {
+      "ri": "ICOS",
+      "canonical_concept": "hasAtcId",
+      "from": "not_in_cached_response",
+      "to": "populated",
+      "n_with_value": 78,
+      "n_total": 541
+    },
+    {
+      "ri": "ICOS",
+      "canonical_concept": "hasResponsibleOrganization",
+      "from": "not_in_cached_response",
+      "to": "populated",
+      "n_with_value": 116,
+      "n_total": 541
+    },
+    {
+      "ri": "ICOS",
+      "canonical_concept": "hasStationClass",
+      "from": "not_in_cached_response",
+      "to": "populated",
+      "n_with_value": 170,
+      "n_total": 541
+    },
+    {
+      "ri": "ICOS",
+      "canonical_concept": "hasTimeZoneOffset",
+      "from": "not_in_cached_response",
+      "to": "populated",
+      "n_with_value": 478,
+      "n_total": 541
+    },
+    {
+      "ri": "ICOS",
+      "canonical_concept": "hasWebpageElements",
+      "from": "not_in_cached_response",
+      "to": "populated",
+      "n_with_value": 40,
+      "n_total": 541
+    },
+    {
+      "ri": "ICOS",
+      "canonical_concept": "identifier",
+      "from": "not_in_cached_response",
+      "to": "populated",
+      "n_with_value": 155,
+      "n_total": 541
+    },
+    {
+      "ri": "ICOS",
+      "canonical_concept": "isPartOf",
+      "from": "not_in_cached_response",
+      "to": "populated",
+      "n_with_value": 155,
+      "n_total": 541
+    },
+    {
+      "ri": "ICOS",
+      "canonical_concept": "rdf-schema#label",
+      "from": "not_in_cached_response",
+      "to": "populated",
+      "n_with_value": 503,
+      "n_total": 541
+    },
+    {
+      "ri": "ICOS",
+      "canonical_concept": "spatial",
+      "from": "not_in_cached_response",
+      "to": "populated",
+      "n_with_value": 155,
+      "n_total": 541
+    },
+    {
+      "ri": "ICOS",
+      "canonical_concept": "subject",
+      "from": "not_in_cached_response",
+      "to": "populated",
+      "n_with_value": 155,
+      "n_total": 541
+    },
+    {
+      "ri": "ICOS",
+      "canonical_concept": "title",
+      "from": "not_in_cached_response",
+      "to": "populated",
+      "n_with_value": 155,
+      "n_total": 541
+    },
+    {
+      "ri": "ACTRIS",
+      "canonical_concept": "description",
+      "from": "not_in_cached_response",
+      "to": "empty_in_source",
+      "n_with_value": 0,
+      "n_total": 1524
+    },
+    {
+      "ri": "ACTRIS",
+      "canonical_concept": "operational_since",
+      "from": "not_in_cached_response",
+      "to": "empty_in_source",
+      "n_with_value": 0,
+      "n_total": 1524
+    },
+    {
+      "ri": "ACTRIS",
+      "canonical_concept": "surroundings",
+      "from": "not_in_cached_response",
+      "to": "empty_in_source",
+      "n_with_value": 0,
+      "n_total": 1524
+    }
+  ],
+  "deims_rows_changed": 0,
+  "not_in_cached_response_left": 0
+}

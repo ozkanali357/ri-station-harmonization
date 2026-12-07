@@ -12,7 +12,7 @@ ACTRIS_DEFS = REPO / "outputs" / "actris_field_definitions.csv"
 OUT_REL = Path("outputs/site_terms_fields.csv")
 OUT = REPO / OUT_REL
 
-STATUSES = {"populated", "not_in_cached_response", "excluded_by_rule"}
+STATUSES = {"populated", "empty_in_source", "not_offered", "excluded_by_rule"}
 WKT_TOKENS = ("POINT(", "POLYGON(", "LINESTRING(", "MULTIPOLYGON(")
 
 
@@ -24,7 +24,8 @@ def test_row_count_is_117():
     assert len(_load()) == 117
 
 
-def test_status_values_are_exactly_three():
+def test_status_values_are_the_four_refreshed_ones():
+    # the builder alone still writes not_in_cached_response; scripts/refresh_table_a_status.py replaces it
     assert set(_load()["status"].unique()) <= STATUSES
 
 

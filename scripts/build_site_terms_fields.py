@@ -15,6 +15,10 @@ ACTRIS vocabulary definitions), no WKT anywhere.
 
 Requires raw cache present BEFORE opening the output, so a clean clone fails
 without clobbering the committed CSV.
+
+Run scripts/refresh_table_a_status.py after this script: it replaces every
+not_in_cached_response (status vocabulary there) using the widened ICOS/ACTRIS
+fetch counts, and rewrites this file.
 """
 import glob
 import json

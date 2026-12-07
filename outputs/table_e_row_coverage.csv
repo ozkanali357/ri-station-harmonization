@@ -1,0 +1,4 @@
+ri,rows_own,rows_in_scope,populated,empty_in_source,not_offered,excluded_by_rule,coverage_of_own_rows,coverage_of_in_scope_rows
+DEIMS,81,81,64,0,0,17,0.7901,0.7901
+ICOS,20,20,20,0,0,0,1.0,1.0
+ACTRIS,16,16,13,3,0,0,0.8125,0.8125
