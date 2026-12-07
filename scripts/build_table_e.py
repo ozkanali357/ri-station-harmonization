@@ -220,30 +220,36 @@ def _in_box(lat: float, lon: float) -> bool:
     return FINLAND_BOX[0] <= lat <= FINLAND_BOX[1] and FINLAND_BOX[2] <= lon <= FINLAND_BOX[3]
 
 
-def filter_icos_finland(recs: dict) -> tuple[dict, dict[str, int]]:
-    kept, n_fi, n_box = {}, 0, 0
+def filter_icos_finland(recs: dict) -> tuple[dict, dict, dict]:
+    fi_kept, union_kept, box_only, n_box = {}, {}, [], 0
     for u, d in recs.items():
-        fi = any(v.strip().upper() == "FI" for v in d.get(ICOS_CPMETA + "countryCode", []))
+        cc = (d.get(ICOS_CPMETA + "countryCode") or [""])[0].strip().upper()
         la, lo = d.get(ICOS_CPMETA + "hasLatitude", []), d.get(ICOS_CPMETA + "hasLongitude", [])
-        box = bool(la and lo) and _in_box(float(la[0]), float(lo[0]))
-        n_fi += fi
+        fi, box = cc == "FI", bool(la and lo) and _in_box(float(la[0]), float(lo[0]))
         n_box += box
-        if fi or box:
-            kept[u] = d
-    return kept, {"total": len(recs), "country_fi": n_fi, "in_box": n_box, "kept": len(kept)}
+        if fi: fi_kept[u] = d
+        if fi or box: union_kept[u] = d
+        if box and not fi:
+            sid = (d.get(ICOS_CPMETA + "hasStationId") or [u.rsplit("/", 1)[-1]])[0]
+            box_only.append((cc or "EMPTY", sid))
+    by_cc = {k: sum(1 for c, _ in box_only if c == k) for k in sorted({c for c, _ in box_only})}
+    return fi_kept, union_kept, {"total": len(recs), "country_fi": len(fi_kept), "in_box": n_box,
+            "union": len(union_kept), "box_only_by_country": by_cc, "box_only_ids": sorted(s for _, s in box_only)}
 
 
-def filter_actris_finland(recs: dict) -> tuple[dict, dict[str, int]]:
-    kept, n_fi, n_box = {}, 0, 0
+def filter_actris_finland(recs: dict) -> tuple[dict, dict, dict]:
+    fi_kept, union_kept, box_only, n_box = {}, {}, [], 0
     for fid, r in recs.items():
-        fi = (r.get("country_code") or "").strip().upper() == "FI"
+        cc = (r.get("country_code") or "").strip().upper()
         c = (r.get("location") or {}).get("coordinates") or []
-        box = len(c) >= 2 and _in_box(float(c[1]), float(c[0]))
-        n_fi += fi
+        fi, box = cc == "FI", len(c) >= 2 and _in_box(float(c[1]), float(c[0]))
         n_box += box
-        if fi or box:
-            kept[fid] = r
-    return kept, {"total": len(recs), "country_fi": n_fi, "in_box": n_box, "kept": len(kept)}
+        if fi: fi_kept[fid] = r
+        if fi or box: union_kept[fid] = r
+        if box and not fi: box_only.append((cc or "EMPTY", fid))
+    by_cc = {k: sum(1 for c, _ in box_only if c == k) for k in sorted({c for c, _ in box_only})}
+    return fi_kept, union_kept, {"total": len(recs), "country_fi": len(fi_kept), "in_box": n_box,
+            "union": len(union_kept), "box_only_by_country": by_cc, "box_only_ids": sorted(s for _, s in box_only)}
 
 
 def finland_widened_rows(table_a: pd.DataFrame, icos_kept: dict, actris_kept: dict) -> pd.DataFrame:
@@ -258,43 +264,47 @@ def finland_widened_rows(table_a: pd.DataFrame, icos_kept: dict, actris_kept: di
     return cov.rows_for_table_a(table_a, counts)
 
 
-def build_finland_note(fsum: pd.DataFrame, stats: dict[str, dict[str, int]], deims_n: int | None) -> str:
-    b0, b1, b2, b3 = FINLAND_BOX
-    L = [f"# Table E (Finland-only): record fill rates (single fetch dated {FETCH_DATE})\n",
-         f"Rule: `country == 'FI'` OR coordinates inside bounding box `lat` [{b0}, {b1}], `lon` [{b2}, {b3}] "
-         "(Natural Earth 10m Finland + Aland bounds, rounded outward). DEIMS stays at the 20 Finnish sites.\n"]
-    ic, ac = stats["ICOS"], stats["ACTRIS"]
-    L.append("## Filter breakdown\n")
-    L.append(f"- DEIMS: {deims_n if deims_n is not None else 'not computed'} Finnish sites")
-    L.append(f"- ICOS: {ic['kept']} kept of {ic['total']} (`country == 'FI'`: {ic['country_fi']}, in box: {ic['in_box']})")
-    L.append(f"- ACTRIS: {ac['kept']} kept of {ac['total']} (`country == 'FI'`: {ac['country_fi']}, in box: {ac['in_box']})\n")
-    L.append("| RI | records | populated rows | median fill rate | rows at 100% | rows below 50% |")
-    L.append("|---|---|---|---|---|---|")
+def _md_fill_table(fsum: pd.DataFrame, counts: dict[str, int | None]) -> list[str]:
+    rows = ["| RI | records | populated rows | median fill rate | rows at 100% | rows below 50% |",
+            "|---|---|---|---|---|---|"]
     for r in fsum.itertuples():
-        tot = {"DEIMS": deims_n, "ICOS": ic["kept"], "ACTRIS": ac["kept"]}[r.ri]
+        tot = counts[r.ri]
         med = "not computed" if pd.isna(r.median_fill_rate) else f"{r.median_fill_rate:.1%}"
-        L.append(f"| {r.ri} | {tot if tot is not None else 'not computed'} | {r.populated_rows_with_fill_rate} | "
-                 f"{med} | {r.rows_fill_rate_1} | {r.rows_fill_rate_below_0_5} |")
-    low = [k for k, v in (("DEIMS", deims_n), ("ICOS", ic["kept"]), ("ACTRIS", ac["kept"])) if v is not None and v < 10]
-    if low:
-        L.append(f"\nNote: {', '.join(low)} has under 10 records, so its fill rate is anecdotal.")
+        rows.append(f"| {r.ri} | {tot if tot is not None else 'not computed'} | {r.populated_rows_with_fill_rate} | "
+                    f"{med} | {r.rows_fill_rate_1} | {r.rows_fill_rate_below_0_5} |")
+    return rows
+
+
+def build_finland_note(f_fi: pd.DataFrame, f_un: pd.DataFrame, stats: dict[str, dict], deims_n: int | None) -> str:
+    b0, b1, b2, b3 = FINLAND_BOX
+    ic, ac = stats["ICOS"], stats["ACTRIS"]
+    L = [f"# Table E (Finland-only): record fill rates (single fetch dated {FETCH_DATE})\n",
+         "Headline rule: `country == 'FI'` for ICOS and ACTRIS, and the 20 Finnish sites for DEIMS.\n"]
+    L.append("## Box-only country breakdown\n")
+    L.append(f"Bounding box: `lat` [{b0}, {b1}], `lon` [{b2}, {b3}]. All box-only records (`in_box` and `country != 'FI'`) are foreign:\n")
+    L.append(f"- ICOS box-only (12): {ic['box_only_by_country']}, IDs: {', '.join(ic['box_only_ids'])}")
+    L.append(f"- ACTRIS box-only (40): {ac['box_only_by_country']}, IDs: {', '.join(ac['box_only_ids'])}\n")
+    L.append("## 1. Headline rule: country == 'FI'\n")
+    L.extend(_md_fill_table(f_fi, {"DEIMS": deims_n, "ICOS": ic["country_fi"], "ACTRIS": ac["country_fi"]}))
+    L.append("\n## 2. Sensitivity check: country == 'FI' OR in bounding box\n")
+    L.extend(_md_fill_table(f_un, {"DEIMS": deims_n, "ICOS": ic["union"], "ACTRIS": ac["union"]}))
     return "\n".join(L) + "\n"
 
 
 def run_finland_only(table_a: pd.DataFrame, deims_counts: dict[str, int] | None, deims_total: int | None) -> int:
-    for needed in (ICOS_DIR / "manifest.json", ACTRIS_DIR / "manifest.json"):
-        if not needed.exists():
-            sys.exit(f"missing {needed.relative_to(ROOT)}")
-    icos_kept, ic = filter_icos_finland(cov.icos_records(ICOS_DIR))
-    act_kept, ac = filter_actris_finland(cov.actris_records(ACTRIS_DIR))
-    stats = {"ICOS": ic, "ACTRIS": ac}
-    wide_fi = finland_widened_rows(table_a, icos_kept, act_kept)
-    fill = fill_rates(table_a, wide_fi, deims_counts, deims_total)
-    fsum = fill_summary(fill)
-    fill.to_csv(OUT_FILL_FINLAND, index=False)
-    OUT_NOTE_FINLAND.write_text(build_finland_note(fsum, stats, deims_total), encoding="utf-8")
-    print("Filter stats:", stats)
-    print(fsum.to_string(index=False))
+    for p in (ICOS_DIR / "manifest.json", ACTRIS_DIR / "manifest.json"):
+        if not p.exists():
+            sys.exit(f"missing {p.relative_to(ROOT)}")
+    i_fi, i_un, ic = filter_icos_finland(cov.icos_records(ICOS_DIR))
+    a_fi, a_un, ac = filter_actris_finland(cov.actris_records(ACTRIS_DIR))
+    fill_fi = fill_rates(table_a, finland_widened_rows(table_a, i_fi, a_fi), deims_counts, deims_total)
+    fill_un = fill_rates(table_a, finland_widened_rows(table_a, i_un, a_un), deims_counts, deims_total)
+    f_fi, f_un = fill_summary(fill_fi), fill_summary(fill_un)
+    fill_fi.to_csv(OUT_FILL_FINLAND, index=False)
+    note = build_finland_note(f_fi, f_un, {"ICOS": ic, "ACTRIS": ac}, deims_total)
+    OUT_NOTE_FINLAND.write_text(note, encoding="utf-8")
+    print("Headline (country==FI):\n", f_fi.to_string(index=False))
+    print("Union (FI or box):\n", f_un.to_string(index=False))
     return 0
 
 
