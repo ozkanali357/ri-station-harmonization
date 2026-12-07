@@ -68,7 +68,8 @@ def compute_table_a_stats(df_a: pd.DataFrame) -> list[dict]:
         stats.append({
             "ri": ri, "total": int(len(sub)), "in_scope": int(in_scope_mask.sum()),
             "filled": filled, "empty": int(len(sub) - filled),
-            "not_in_cached_response": int((status_s == "not_in_cached_response").sum()),
+            "empty_in_source": int((status_s == "empty_in_source").sum()),
+            "not_offered": int((status_s == "not_offered").sum()),
             "excluded_by_rule": int((status_s == "excluded_by_rule").sum()),
         })
     stats.append({
@@ -77,7 +78,8 @@ def compute_table_a_stats(df_a: pd.DataFrame) -> list[dict]:
         "in_scope": sum(s["in_scope"] for s in stats),
         "filled": sum(s["filled"] for s in stats),
         "empty": sum(s["empty"] for s in stats),
-        "not_in_cached_response": sum(s["not_in_cached_response"] for s in stats),
+        "empty_in_source": sum(s["empty_in_source"] for s in stats),
+        "not_offered": sum(s["not_offered"] for s in stats),
         "excluded_by_rule": sum(s["excluded_by_rule"] for s in stats),
     })
     return stats
@@ -119,7 +121,7 @@ def render_html(table_a_path: Path, table_b_path: Path, html_path: Path, title: 
     summary_head = (
         '<table class="summary">\n<thead><tr>'
         "<th>RI</th><th>Total rows</th><th>In-scope</th><th>Filled (populated)</th>"
-        "<th>Empty</th><th>not_in_cached_response</th><th>excluded_by_rule</th><th>Table B rows</th>"
+        "<th>Empty</th><th>empty_in_source</th><th>not_offered</th><th>excluded_by_rule</th><th>Table B rows</th>"
         "</tr></thead>\n<tbody>"
     )
     parts = [HTML_HEAD.format(title=esc(title)), note_html, lic_html, "<h2>Summary Counts per RI</h2>", summary_head]
@@ -128,7 +130,7 @@ def render_html(table_a_path: Path, table_b_path: Path, html_path: Path, title: 
         b_n = len(df_b) if ri == "TOTAL" else int(b_counts.get(ri, 0))
         parts.append(
             f"<tr><td><strong>{esc(ri)}</strong></td><td>{s['total']}</td><td>{s['in_scope']}</td>"
-            f"<td>{s['filled']}</td><td>{s['empty']}</td><td>{s['not_in_cached_response']}</td>"
+            f"<td>{s['filled']}</td><td>{s['empty']}</td><td>{s['empty_in_source']}</td><td>{s['not_offered']}</td>"
             f"<td>{s['excluded_by_rule']}</td><td>{b_n}</td></tr>"
         )
     parts.append("</tbody>\n</table>")

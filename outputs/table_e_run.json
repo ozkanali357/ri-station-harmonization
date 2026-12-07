@@ -1,0 +1,27 @@
+{
+  "script": "scripts/build_table_e.py",
+  "fetch_date": "2026-12-07",
+  "inputs": [
+    "outputs/site_terms_fields.csv",
+    "outputs/widened_fetch_table_a_rows.csv",
+    "outputs/widened_fetch_run.json"
+  ],
+  "concept_grouping": "exact `canonical_concept` text, no cross-RI map",
+  "records_in_fetch": {
+    "DEIMS": null,
+    "ICOS": 541,
+    "ACTRIS": 1524
+  },
+  "icos_paths_outside_table_a": 23,
+  "concept_groups": 116,
+  "concepts_by_n_ris_populated": {
+    "0": 20,
+    "1": 95,
+    "2": 1,
+    "3": 0
+  },
+  "not_computed": [
+    "DEIMS fill rates: `data/raw/deims_detail/*.json` (git-ignored raw cache) is absent in this checkout; run the script where it exists to fill the DEIMS cells."
+  ],
+  "deims_populated_rows_with_zero_records": []
+}

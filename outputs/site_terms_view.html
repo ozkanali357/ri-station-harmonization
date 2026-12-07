@@ -39,12 +39,12 @@
 </div>
 <h2>Summary Counts per RI</h2>
 <table class="summary">
-<thead><tr><th>RI</th><th>Total rows</th><th>In-scope</th><th>Filled (populated)</th><th>Empty</th><th>not_in_cached_response</th><th>excluded_by_rule</th><th>Table B rows</th></tr></thead>
+<thead><tr><th>RI</th><th>Total rows</th><th>In-scope</th><th>Filled (populated)</th><th>Empty</th><th>empty_in_source</th><th>not_offered</th><th>excluded_by_rule</th><th>Table B rows</th></tr></thead>
 <tbody>
-<tr><td><strong>DEIMS</strong></td><td>81</td><td>81</td><td>64</td><td>17</td><td>0</td><td>17</td><td>55</td></tr>
-<tr><td><strong>ICOS</strong></td><td>20</td><td>20</td><td>7</td><td>13</td><td>13</td><td>0</td><td>7</td></tr>
-<tr><td><strong>ACTRIS</strong></td><td>16</td><td>16</td><td>13</td><td>3</td><td>3</td><td>0</td><td>158</td></tr>
-<tr><td><strong>TOTAL</strong></td><td>117</td><td>117</td><td>84</td><td>33</td><td>16</td><td>17</td><td>220</td></tr>
+<tr><td><strong>DEIMS</strong></td><td>81</td><td>81</td><td>64</td><td>17</td><td>0</td><td>0</td><td>17</td><td>55</td></tr>
+<tr><td><strong>ICOS</strong></td><td>20</td><td>20</td><td>20</td><td>0</td><td>0</td><td>0</td><td>0</td><td>7</td></tr>
+<tr><td><strong>ACTRIS</strong></td><td>16</td><td>16</td><td>13</td><td>3</td><td>3</td><td>0</td><td>0</td><td>158</td></tr>
+<tr><td><strong>TOTAL</strong></td><td>117</td><td>117</td><td>97</td><td>20</td><td>3</td><td>0</td><td>17</td><td>220</td></tr>
 </tbody>
 </table>
 <h2>Table A — Field Specification (117 fields)</h2>
@@ -1119,14 +1119,14 @@
 <tr>
   <td>22-rdf-syntax-ns#type</td>
   <td>ICOS</td>
-  <td></td>
+  <td>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td>
   <td>22-rdf-syntax-ns#type</td>
   <td>unknown</td>
   <td></td>
   <td></td>
   <td>FLAGGED: No published API definition found [ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us]</td>
   <td>True</td>
-  <td>not_in_cached_response</td>
+  <td>populated</td>
   <td>ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us</td>
 </tr>
 <tr>
@@ -1145,27 +1145,27 @@
 <tr>
   <td>dcat#theme</td>
   <td>ICOS</td>
-  <td></td>
+  <td>http://www.w3.org/ns/dcat#theme</td>
   <td>dcat#theme</td>
   <td>unknown</td>
   <td></td>
   <td></td>
   <td>FLAGGED: No published API definition found [ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us]</td>
   <td>True</td>
-  <td>not_in_cached_response</td>
+  <td>populated</td>
   <td>ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us</td>
 </tr>
 <tr>
   <td>hasAtcId</td>
   <td>ICOS</td>
-  <td></td>
+  <td>http://meta.icos-cp.eu/ontologies/cpmeta/hasAtcId</td>
   <td>hasAtcId</td>
   <td>unknown</td>
   <td></td>
   <td></td>
   <td>FLAGGED: No published API definition found [ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us]</td>
   <td>True</td>
-  <td>not_in_cached_response</td>
+  <td>populated</td>
   <td>ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us</td>
 </tr>
 <tr>
@@ -1223,27 +1223,27 @@
 <tr>
   <td>hasResponsibleOrganization</td>
   <td>ICOS</td>
-  <td></td>
+  <td>http://meta.icos-cp.eu/ontologies/cpmeta/hasResponsibleOrganization|https://meta.fieldsites.se/ontologies/sites/hasResponsibleOrganization</td>
   <td>hasResponsibleOrganization</td>
   <td>unknown</td>
   <td></td>
   <td></td>
   <td>FLAGGED: No published API definition found [ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us]</td>
   <td>True</td>
-  <td>not_in_cached_response</td>
+  <td>populated</td>
   <td>ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us</td>
 </tr>
 <tr>
   <td>hasStationClass</td>
   <td>ICOS</td>
-  <td></td>
+  <td>http://meta.icos-cp.eu/ontologies/cpmeta/hasStationClass</td>
   <td>hasStationClass</td>
   <td>unknown</td>
   <td></td>
   <td></td>
   <td>FLAGGED: No published API definition found [ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us]</td>
   <td>True</td>
-  <td>not_in_cached_response</td>
+  <td>populated</td>
   <td>ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us</td>
 </tr>
 <tr>
@@ -1262,27 +1262,27 @@
 <tr>
   <td>hasTimeZoneOffset</td>
   <td>ICOS</td>
-  <td></td>
+  <td>http://meta.icos-cp.eu/ontologies/cpmeta/hasTimeZoneOffset</td>
   <td>hasTimeZoneOffset</td>
   <td>unknown</td>
   <td></td>
   <td></td>
   <td>offset of local timezone from UTC [ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us]</td>
   <td>True</td>
-  <td>not_in_cached_response</td>
+  <td>populated</td>
   <td>ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us</td>
 </tr>
 <tr>
   <td>hasWebpageElements</td>
   <td>ICOS</td>
-  <td></td>
+  <td>http://meta.icos-cp.eu/ontologies/cpmeta/hasWebpageElements</td>
   <td>hasWebpageElements</td>
   <td>unknown</td>
   <td></td>
   <td></td>
   <td>FLAGGED: No published API definition found [ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us]</td>
   <td>True</td>
-  <td>not_in_cached_response</td>
+  <td>populated</td>
   <td>ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us</td>
 </tr>
 <tr>
@@ -1301,79 +1301,79 @@
 <tr>
   <td>identifier</td>
   <td>ICOS</td>
-  <td></td>
+  <td>http://purl.org/dc/terms/identifier</td>
   <td>identifier</td>
   <td>unknown</td>
   <td></td>
   <td></td>
   <td>FLAGGED: No published API definition found [ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us]</td>
   <td>True</td>
-  <td>not_in_cached_response</td>
+  <td>populated</td>
   <td>ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us</td>
 </tr>
 <tr>
   <td>isPartOf</td>
   <td>ICOS</td>
-  <td></td>
+  <td>http://purl.org/dc/terms/isPartOf</td>
   <td>isPartOf</td>
   <td>unknown</td>
   <td></td>
   <td></td>
   <td>FLAGGED: No published API definition found [ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us]</td>
   <td>True</td>
-  <td>not_in_cached_response</td>
+  <td>populated</td>
   <td>ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us</td>
 </tr>
 <tr>
   <td>rdf-schema#label</td>
   <td>ICOS</td>
-  <td></td>
+  <td>http://www.w3.org/2000/01/rdf-schema#label</td>
   <td>rdf-schema#label</td>
   <td>unknown</td>
   <td></td>
   <td></td>
   <td>FLAGGED: No published API definition found [ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us]</td>
   <td>True</td>
-  <td>not_in_cached_response</td>
+  <td>populated</td>
   <td>ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us</td>
 </tr>
 <tr>
   <td>spatial</td>
   <td>ICOS</td>
-  <td></td>
+  <td>http://purl.org/dc/terms/spatial</td>
   <td>spatial</td>
   <td>unknown</td>
   <td></td>
   <td></td>
   <td>FLAGGED: No published API definition found [ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us]</td>
   <td>True</td>
-  <td>not_in_cached_response</td>
+  <td>populated</td>
   <td>ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us</td>
 </tr>
 <tr>
   <td>subject</td>
   <td>ICOS</td>
-  <td></td>
+  <td>http://purl.org/dc/terms/subject</td>
   <td>subject</td>
   <td>unknown</td>
   <td></td>
   <td></td>
   <td>FLAGGED: No published API definition found [ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us]</td>
   <td>True</td>
-  <td>not_in_cached_response</td>
+  <td>populated</td>
   <td>ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us</td>
 </tr>
 <tr>
   <td>title</td>
   <td>ICOS</td>
-  <td></td>
+  <td>http://purl.org/dc/terms/title</td>
   <td>title</td>
   <td>unknown</td>
   <td></td>
   <td></td>
   <td>FLAGGED: No published API definition found [ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us]</td>
   <td>True</td>
-  <td>not_in_cached_response</td>
+  <td>populated</td>
   <td>ontology CC0 (cc:license, ICOS ERIC 2024); per-concept licence not stated; ICOS licence page not verified by us</td>
 </tr>
 <tr>
@@ -1431,14 +1431,14 @@
 <tr>
   <td>description</td>
   <td>ACTRIS</td>
-  <td></td>
+  <td>description</td>
   <td>description</td>
   <td>unknown</td>
   <td></td>
   <td></td>
   <td>FLAGGED: No published API definition found</td>
   <td>True</td>
-  <td>not_in_cached_response</td>
+  <td>empty_in_source</td>
   <td>ACTRIS vocabulary CC0 1.0 (confirmed)</td>
 </tr>
 <tr>
@@ -1535,27 +1535,27 @@
 <tr>
   <td>operational_since</td>
   <td>ACTRIS</td>
-  <td></td>
+  <td>operational_since</td>
   <td>operational_since</td>
   <td>unknown</td>
   <td></td>
   <td></td>
   <td>FLAGGED: No published API definition found</td>
   <td>True</td>
-  <td>not_in_cached_response</td>
+  <td>empty_in_source</td>
   <td>ACTRIS vocabulary CC0 1.0 (confirmed)</td>
 </tr>
 <tr>
   <td>surroundings</td>
   <td>ACTRIS</td>
-  <td></td>
+  <td>surroundings</td>
   <td>surroundings</td>
   <td>unknown</td>
   <td></td>
   <td></td>
   <td>FLAGGED: No published API definition found</td>
   <td>True</td>
-  <td>not_in_cached_response</td>
+  <td>empty_in_source</td>
   <td>ACTRIS vocabulary CC0 1.0 (confirmed)</td>
 </tr>
 <tr>
