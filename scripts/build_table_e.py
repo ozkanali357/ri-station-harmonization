@@ -36,6 +36,12 @@ from scripts import widened_field_coverage as cov  # noqa: E402
 TABLE_A = ROOT / "outputs" / "site_terms_fields.csv"
 WIDENED_ROWS = ROOT / "outputs" / "widened_fetch_table_a_rows.csv"
 WIDENED_RUN = ROOT / "outputs" / "widened_fetch_run.json"
+ICOS_DIR = cov.ICOS_DIR
+ACTRIS_DIR = cov.ACTRIS_DIR
+OUT_FILL_FINLAND = ROOT / "outputs" / "table_e_fill_rates_finland.csv"
+OUT_NOTE_FINLAND = ROOT / "outputs" / "table_e_note_finland.md"
+FINLAND_BOX = (59.8, 70.1, 19.5, 31.6)
+ICOS_CPMETA = "http://meta.icos-cp.eu/ontologies/cpmeta/"
 RAW_DEIMS = ROOT / "data" / "raw" / "deims_detail"
 OUT_COVERAGE = ROOT / "outputs" / "table_e_row_coverage.csv"
 OUT_CONCEPTS = ROOT / "outputs" / "table_e_concepts.csv"
@@ -210,20 +216,101 @@ def build_note(cov_df: pd.DataFrame, concepts: pd.DataFrame, summary: dict[str, 
     return "\n".join(L) + "\n"
 
 
+def _in_box(lat: float, lon: float) -> bool:
+    return FINLAND_BOX[0] <= lat <= FINLAND_BOX[1] and FINLAND_BOX[2] <= lon <= FINLAND_BOX[3]
+
+
+def filter_icos_finland(recs: dict) -> tuple[dict, dict[str, int]]:
+    kept, n_fi, n_box = {}, 0, 0
+    for u, d in recs.items():
+        fi = any(v.strip().upper() == "FI" for v in d.get(ICOS_CPMETA + "countryCode", []))
+        la, lo = d.get(ICOS_CPMETA + "hasLatitude", []), d.get(ICOS_CPMETA + "hasLongitude", [])
+        box = bool(la and lo) and _in_box(float(la[0]), float(lo[0]))
+        n_fi += fi
+        n_box += box
+        if fi or box:
+            kept[u] = d
+    return kept, {"total": len(recs), "country_fi": n_fi, "in_box": n_box, "kept": len(kept)}
+
+
+def filter_actris_finland(recs: dict) -> tuple[dict, dict[str, int]]:
+    kept, n_fi, n_box = {}, 0, 0
+    for fid, r in recs.items():
+        fi = (r.get("country_code") or "").strip().upper() == "FI"
+        c = (r.get("location") or {}).get("coordinates") or []
+        box = len(c) >= 2 and _in_box(float(c[1]), float(c[0]))
+        n_fi += fi
+        n_box += box
+        if fi or box:
+            kept[fid] = r
+    return kept, {"total": len(recs), "country_fi": n_fi, "in_box": n_box, "kept": len(kept)}
+
+
+def finland_widened_rows(table_a: pd.DataFrame, icos_kept: dict, actris_kept: dict) -> pd.DataFrame:
+    icos_f = {u: {p: any(cov.has_value(o) for o in objs) for p, objs in preds.items()}
+              for u, preds in icos_kept.items()}
+    act_f = {i: cov.record_path_flags(r) for i, r in actris_kept.items()}
+    counts = {"ICOS": cov.count_paths(icos_f, set()), "ACTRIS": cov.count_paths(act_f, set())}
+    for ri, n in (("ICOS", len(icos_kept)), ("ACTRIS", len(actris_kept))):
+        if counts[ri].empty:
+            counts[ri] = pd.DataFrame([{"path": "", "n_records": 0, "n_with_value": 0, "n_records_total": n,
+                                        "n_paired": 0, "n_paired_with_value": 0, "n_paired_total": 0}])
+    return cov.rows_for_table_a(table_a, counts)
+
+
+def build_finland_note(fsum: pd.DataFrame, stats: dict[str, dict[str, int]], deims_n: int | None) -> str:
+    b0, b1, b2, b3 = FINLAND_BOX
+    L = [f"# Table E (Finland-only): record fill rates (single fetch dated {FETCH_DATE})\n",
+         f"Rule: `country == 'FI'` OR coordinates inside bounding box `lat` [{b0}, {b1}], `lon` [{b2}, {b3}] "
+         "(Natural Earth 10m Finland + Aland bounds, rounded outward). DEIMS stays at the 20 Finnish sites.\n"]
+    ic, ac = stats["ICOS"], stats["ACTRIS"]
+    L.append("## Filter breakdown\n")
+    L.append(f"- DEIMS: {deims_n if deims_n is not None else 'not computed'} Finnish sites")
+    L.append(f"- ICOS: {ic['kept']} kept of {ic['total']} (`country == 'FI'`: {ic['country_fi']}, in box: {ic['in_box']})")
+    L.append(f"- ACTRIS: {ac['kept']} kept of {ac['total']} (`country == 'FI'`: {ac['country_fi']}, in box: {ac['in_box']})\n")
+    L.append("| RI | records | populated rows | median fill rate | rows at 100% | rows below 50% |")
+    L.append("|---|---|---|---|---|---|")
+    for r in fsum.itertuples():
+        tot = {"DEIMS": deims_n, "ICOS": ic["kept"], "ACTRIS": ac["kept"]}[r.ri]
+        med = "not computed" if pd.isna(r.median_fill_rate) else f"{r.median_fill_rate:.1%}"
+        L.append(f"| {r.ri} | {tot if tot is not None else 'not computed'} | {r.populated_rows_with_fill_rate} | "
+                 f"{med} | {r.rows_fill_rate_1} | {r.rows_fill_rate_below_0_5} |")
+    low = [k for k, v in (("DEIMS", deims_n), ("ICOS", ic["kept"]), ("ACTRIS", ac["kept"])) if v is not None and v < 10]
+    if low:
+        L.append(f"\nNote: {', '.join(low)} has under 10 records, so its fill rate is anecdotal.")
+    return "\n".join(L) + "\n"
+
+
+def run_finland_only(table_a: pd.DataFrame, deims_counts: dict[str, int] | None, deims_total: int | None) -> int:
+    for needed in (ICOS_DIR / "manifest.json", ACTRIS_DIR / "manifest.json"):
+        if not needed.exists():
+            sys.exit(f"missing {needed.relative_to(ROOT)}")
+    icos_kept, ic = filter_icos_finland(cov.icos_records(ICOS_DIR))
+    act_kept, ac = filter_actris_finland(cov.actris_records(ACTRIS_DIR))
+    stats = {"ICOS": ic, "ACTRIS": ac}
+    wide_fi = finland_widened_rows(table_a, icos_kept, act_kept)
+    fill = fill_rates(table_a, wide_fi, deims_counts, deims_total)
+    fsum = fill_summary(fill)
+    fill.to_csv(OUT_FILL_FINLAND, index=False)
+    OUT_NOTE_FINLAND.write_text(build_finland_note(fsum, stats, deims_total), encoding="utf-8")
+    print("Filter stats:", stats)
+    print(fsum.to_string(index=False))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--concept-map", type=Path, help="CSV ri,canonical_concept,concept_group (optional)")
+    ap.add_argument("--finland-only", action="store_true")
     args = ap.parse_args(argv)
 
-    for needed in (TABLE_A, WIDENED_ROWS, WIDENED_RUN):
+    for needed in (TABLE_A,):
         if not needed.exists():
             sys.exit(f"missing {needed.relative_to(ROOT)}")
     table_a = pd.read_csv(TABLE_A, keep_default_na=False)
     leftover = table_a[table_a.status == "not_in_cached_response"]
     if len(leftover):
         sys.exit(f"{len(leftover)} rows still have status not_in_cached_response: run scripts/refresh_table_a_status.py first")
-    widened_rows = pd.read_csv(WIDENED_ROWS, keep_default_na=False)
-    widened_run = json.loads(WIDENED_RUN.read_text(encoding="utf-8"))
     concept_map = pd.read_csv(args.concept_map, keep_default_na=False) if args.concept_map else None
 
     not_computed, anomalies = [], []
@@ -237,6 +324,12 @@ def main(argv: list[str] | None = None) -> int:
         not_computed.append("DEIMS fill rates: `data/raw/deims_detail/*.json` (git-ignored raw cache) is absent in this "
                             "checkout; run the script where it exists to fill the DEIMS cells.")
 
+    if args.finland_only:
+        return run_finland_only(table_a, deims_counts, deims_total)
+    for n in (WIDENED_ROWS, WIDENED_RUN):
+        if not n.exists(): sys.exit(f"missing {n.relative_to(ROOT)}")
+    widened_rows = pd.read_csv(WIDENED_ROWS, keep_default_na=False)
+    widened_run = json.loads(WIDENED_RUN.read_text(encoding="utf-8"))
     cov_df = row_coverage(table_a)
     concepts = concept_table(table_a, concept_map)
     summary = concept_summary(concepts)
