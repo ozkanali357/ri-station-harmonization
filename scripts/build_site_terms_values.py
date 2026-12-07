@@ -3,7 +3,7 @@
 Produces:
 - outputs/site_terms_values.csv (committed public table; 6-column schema):
     ri, site_id, canonical_concept, field_path, value, value_source
-  * ACTRIS (CC0 1.0): observed values for confirmed pairs (same_place == "yes")
+  * ACTRIS (CC0 1.0): observed values for proposed same_place == 'yes' pairs
     in outputs/finland_candidates_labelled.csv.
   * DEIMS & ICOS: count-only rows (n=<obs> distinct=<distinct>), matching Table A
     licence rules (no DEIMS/ICOS data values, site names, or UUIDs echoed).
@@ -255,7 +255,7 @@ def main():
             sys.exit(f"missing DEIMS detail JSON for {uid}: {p}")
         deims_cache[uid] = json.loads(p.read_text()).get("attributes", {})
 
-    # 2. Load confirmed pairs (same_place == "yes" only, 30 rows)
+    # 2. Load proposed same_place == 'yes' pairs (30 rows)
     cand_df = pd.read_csv(CANDIDATES, keep_default_na=False)
     yes_df = cand_df[cand_df["same_place"].astype(str).str.strip() == "yes"].copy()
 
@@ -315,7 +315,7 @@ def main():
                 })
                 agg_values[("DEIMS", concept, eff_fp)].append(val_s)
 
-    # --- Process ICOS (confirmed same_place == "yes" stations) ---
+    # --- Process ICOS (proposed same_place == 'yes' stations) ---
     for _, arow in in_allow[in_allow["ri"] == "ICOS"].iterrows():
         fp = str(arow["field_path"]).strip()
         concept = canon_lookup.get(("ICOS", fp))
@@ -345,7 +345,7 @@ def main():
         vals = agg_values[(ri, concept, eff_fp)]
         n_obs = len(vals)
         n_distinct = len(set(vals))
-        site_scope = "ALL_20_DEIMS_SITES" if ri == "DEIMS" else f"ALL_{len(icos_targets)}_ICOS_CONFIRMED_STATIONS"
+        site_scope = "ALL_20_DEIMS_SITES" if ri == "DEIMS" else f"ALL_{len(icos_targets)}_ICOS_PAIRED_STATIONS"
         src_note = (
             "data/raw/deims_detail/*.json (count-only; CC BY-NC 4.0)"
             if ri == "DEIMS"
@@ -360,7 +360,7 @@ def main():
             "value_source": src_note,
         })
 
-    # --- Process ACTRIS (confirmed same_place == "yes" facilities; CC0 1.0 observed values) ---
+    # --- Process ACTRIS (proposed same_place == 'yes' facilities; CC0 1.0 observed values) ---
     for _, arow in in_allow[in_allow["ri"] == "ACTRIS"].iterrows():
         fp = str(arow["field_path"]).strip()
         concept = canon_lookup.get(("ACTRIS", fp))

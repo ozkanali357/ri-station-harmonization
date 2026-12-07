@@ -9,7 +9,7 @@ Status semantics (PM 2026-11-11):
 - excluded_by_rule: allowlist paths exist, none with in_allowlist=true
 
 No values content: data_type inferred from cache, observed values summarised
-briefly (count-only for DEIMS/EnvThes/ICOS; short values only for confirmed
+briefly (count-only for DEIMS/EnvThes/ICOS; short values only for proposed same_place == 'yes'
 CC0 ACTRIS), definition from canonical CSV with per-RI overrides (including CC0
 ACTRIS vocabulary definitions), no WKT anywhere.
 

@@ -56,7 +56,7 @@ def test_public_licence_scope_actris_values_deims_icos_counts_only():
 
     non_actris = df[df["ri"].isin(["DEIMS", "ICOS"])]
     assert len(non_actris) > 0
-    assert set(non_actris["site_id"].unique()) == {"ALL_20_DEIMS_SITES", "ALL_16_ICOS_CONFIRMED_STATIONS"}
+    assert set(non_actris["site_id"].unique()) == {"ALL_20_DEIMS_SITES", "ALL_16_ICOS_PAIRED_STATIONS"}
     for _, row in non_actris.iterrows():
         val = str(row["value"])
         assert count_re.match(val), f"DEIMS/ICOS row must be aggregate count-only, got {val!r}"
@@ -90,7 +90,7 @@ def test_no_icos_station_ids_leaked_in_csv_or_run_json():
         assert sid not in icos_csv_text, f"ICOS station code {sid!r} leaked into ICOS rows of {OUT}"
 
 
-def test_actris_restricted_to_confirmed_same_place_yes_pairs():
+def test_actris_restricted_to_same_place_yes_pairs():
     df = _load()
     cand = pd.read_csv(CANDIDATES, keep_default_na=False)
     yes = cand[cand["same_place"].astype(str).str.strip() == "yes"]

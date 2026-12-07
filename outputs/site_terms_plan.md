@@ -54,7 +54,7 @@ Columns:
 
 ### Table B — per-site values and aggregate counts (supporting)
 
-`outputs/site_terms_values.csv` — one row per `(site, field, value)` for ACTRIS (`158` rows across `9` confirmed facilities), and aggregate count rows (`site_id` = `ALL_20_DEIMS_SITES` or `ALL_16_ICOS_CONFIRMED_STATIONS`, `value` = `n=... distinct=...`) for DEIMS (`55` aggregate count rows) and ICOS (`7` aggregate count rows).
+`outputs/site_terms_values.csv` — one row per `(site, field, value)` for ACTRIS (`158` rows across `9` `same_place == 'yes'` facilities (proposed labels)), and aggregate count rows (`site_id` = `ALL_20_DEIMS_SITES` or `ALL_16_ICOS_PAIRED_STATIONS`, `value` = `n=... distinct=...`) for DEIMS (`55` aggregate count rows) and ICOS (`7` aggregate count rows).
 
 Columns: `ri`, `site_id`, `canonical_concept`, `field_path`, `value`, `value_source`.
 
