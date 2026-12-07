@@ -1,0 +1,841 @@
+{
+ "head": {
+  "vars": [
+   "uri",
+   "p",
+   "o"
+  ]
+ },
+ "results": {
+  "bindings": [
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/countryCode"
+    },
+    "o": {
+     "type": "literal",
+     "value": "FI"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasAtcId"
+    },
+    "o": {
+     "type": "literal",
+     "value": "88"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasDepiction"
+    },
+    "o": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#anyURI",
+     "type": "literal",
+     "value": "https://meta.icos-cp.eu/files/1b9TjasAadPA8K4hms-lk0aK/Smear_II_JAalto_cottage.JPG"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasDepiction"
+    },
+    "o": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#anyURI",
+     "type": "literal",
+     "value": "https://meta.icos-cp.eu/files/GA_BQ41dU2RhM26Duim9RlHT/Smear_II_JAalto_mast.JPG"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasDocumentationObject"
+    },
+    "o": {
+     "type": "uri",
+     "value": "https://meta.icos-cp.eu/objects/6GNi9RWtrRrvmboSRcuAbezH"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasDocumentationObject"
+    },
+    "o": {
+     "type": "uri",
+     "value": "https://meta.icos-cp.eu/objects/T7b62PqDUDgYWZGLWxR5lGkO"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasElevation"
+    },
+    "o": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#float",
+     "type": "literal",
+     "value": "181.0"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasLabelingDate"
+    },
+    "o": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "type": "literal",
+     "value": "2017-11-17"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasLatitude"
+    },
+    "o": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#double",
+     "type": "literal",
+     "value": "61.8474"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasLongitude"
+    },
+    "o": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#double",
+     "type": "literal",
+     "value": "24.2947"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasName"
+    },
+    "o": {
+     "type": "literal",
+     "value": "Hyytiälä"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasResponsibleOrganization"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/organizations/INAR"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasStationClass"
+    },
+    "o": {
+     "type": "literal",
+     "value": "1"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasStationId"
+    },
+    "o": {
+     "type": "literal",
+     "value": "SMR"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasTimeZoneOffset"
+    },
+    "o": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+     "type": "literal",
+     "value": "2"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasWigosId"
+    },
+    "o": {
+     "type": "literal",
+     "value": "0-20008-0-SMR"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://purl.org/dc/terms/identifier"
+    },
+    "o": {
+     "type": "literal",
+     "value": "SMR"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://purl.org/dc/terms/isPartOf"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/dcat/ICOS"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://purl.org/dc/terms/spatial"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/dcat/bnode_47"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://purl.org/dc/terms/subject"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://inspire.ec.europa.eu/metadata-codelist/TopicCategory/environment"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://purl.org/dc/terms/title"
+    },
+    "o": {
+     "type": "literal",
+     "value": "Hyytiälä"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://envri.eu/dcat#Site"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/AS"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://www.w3.org/2000/01/rdf-schema#label"
+    },
+    "o": {
+     "type": "literal",
+     "value": "SMR"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://www.w3.org/ns/dcat#contactPoint"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/dcat/bnode_48"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://www.w3.org/ns/dcat#theme"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/dcat/var/13cCo2AtcFlaskdelta"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/AS_SMR"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://www.w3.org/ns/dcat#theme"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/dcat/var/14cAtcFlaskDelta"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/countryCode"
+    },
+    "o": {
+     "type": "literal",
+     "value": "FI"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasAssociatedNetwork"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/networks/ETC/EUDB"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasAssociatedNetwork"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/networks/ETC/ICOS"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasClimateZone"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/koppen_Dfc"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasDepiction"
+    },
+    "o": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#anyURI",
+     "type": "literal",
+     "value": "https://fileshare.icos-cp.eu/s/mEsrYDF4EDijnie/preview"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasDocumentationObject"
+    },
+    "o": {
+     "type": "uri",
+     "value": "https://meta.icos-cp.eu/objects/V1dIG1MK5wm_Hj5FUMmPD72T"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasEcosystemType"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/igbp_ENF"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasElevation"
+    },
+    "o": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#float",
+     "type": "literal",
+     "value": "181.0"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasEtcId"
+    },
+    "o": {
+     "type": "literal",
+     "value": "24"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasLabelingDate"
+    },
+    "o": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#date",
+     "type": "literal",
+     "value": "2018-11-06"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasLatitude"
+    },
+    "o": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#double",
+     "type": "literal",
+     "value": "61.84741"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasLongitude"
+    },
+    "o": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#double",
+     "type": "literal",
+     "value": "24.29477"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasMeanAnnualPrecip"
+    },
+    "o": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#float",
+     "type": "literal",
+     "value": "711.0"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasMeanAnnualRadiation"
+    },
+    "o": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#float",
+     "type": "literal",
+     "value": "100.0"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasMeanAnnualTemp"
+    },
+    "o": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#float",
+     "type": "literal",
+     "value": "3.5"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasName"
+    },
+    "o": {
+     "type": "literal",
+     "value": "Hyytiala"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasSpatialCoverage"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/spcov_FI-Hyy"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasStationClass"
+    },
+    "o": {
+     "type": "literal",
+     "value": "1"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasStationId"
+    },
+    "o": {
+     "type": "literal",
+     "value": "FI-Hyy"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/hasTimeZoneOffset"
+    },
+    "o": {
+     "datatype": "http://www.w3.org/2001/XMLSchema#integer",
+     "type": "literal",
+     "value": "2"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://purl.org/dc/terms/identifier"
+    },
+    "o": {
+     "type": "literal",
+     "value": "FI-Hyy"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://purl.org/dc/terms/isPartOf"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/dcat/ICOS"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://purl.org/dc/terms/spatial"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/dcat/bnode_145"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://purl.org/dc/terms/subject"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://inspire.ec.europa.eu/metadata-codelist/TopicCategory/environment"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://purl.org/dc/terms/title"
+    },
+    "o": {
+     "type": "literal",
+     "value": "Hyytiala"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://envri.eu/dcat#Site"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/ontologies/cpmeta/ES"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://www.w3.org/2000/01/rdf-schema#label"
+    },
+    "o": {
+     "type": "literal",
+     "value": "FI-Hyy"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://www.w3.org/ns/dcat#contactPoint"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/dcat/bnode_146"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://www.w3.org/ns/dcat#theme"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/dcat/var/CO2"
+    }
+   },
+   {
+    "uri": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/stations/ES_FI-Hyy"
+    },
+    "p": {
+     "type": "uri",
+     "value": "http://www.w3.org/ns/dcat#theme"
+    },
+    "o": {
+     "type": "uri",
+     "value": "http://meta.icos-cp.eu/resources/dcat/var/DBH_n_n_n"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,92 @@
+{
+ "ko6m": {
+  "identifier": "ko6m",
+  "name": "Hyytiälä",
+  "facility_type": [
+   "observation platform, fixed"
+  ],
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    24.283333,
+    61.85,
+    181.0
+   ],
+   "bbox": []
+  },
+  "country_code": "FI",
+  "wmo_region": "Europe",
+  "uri": "https://data.actris.eu/facility/ko6m",
+  "identifier_type": "other PID",
+  "active": true,
+  "actris_national_facility": "labelled",
+  "actris_nf_uri": "https://nflabelling.actris.eu/facility/23",
+  "gawid_uri": "SMR",
+  "extra_metadata": {
+   "insitu": {
+    "ebas_station_code": "FI0050R",
+    "ebas_station_name": "Hyytiälä",
+    "ebas_station_lat": 61.85,
+    "ebas_station_lon": 24.283333,
+    "ebas_station_alt": 181.0,
+    "ebas_country_code": "FI"
+   }
+  }
+ },
+ "xbi0": {
+  "identifier": "xbi0",
+  "name": "Sonnblick",
+  "facility_type": [
+   "observation platform, fixed"
+  ],
+  "location": {
+   "type": "Point",
+   "coordinates": [
+    12.95794,
+    47.05407,
+    3106.0
+   ],
+   "bbox": []
+  },
+  "country_code": "AT",
+  "wmo_region": "Europe",
+  "uri": "https://data.actris.eu/facility/xbi0",
+  "identifier_type": "other PID",
+  "active": true,
+  "actris_national_facility": "initially accepted",
+  "actris_nf_uri": "https://nflabelling.actris.eu/facility/1",
+  "gawid_uri": "SNB",
+  "extra_metadata": {
+   "insitu": {
+    "ebas_station_code": "AT0034G",
+    "ebas_station_name": "Sonnblick",
+    "ebas_station_lat": 47.05407,
+    "ebas_station_lon": 12.95794,
+    "ebas_station_alt": 3106.0,
+    "ebas_country_code": "AT"
+   }
+  }
+ },
+ "bwkw": {
+  "identifier": "bwkw",
+  "name": "RV Helmer Hanssen",
+  "facility_type": [
+   "observation platform, mobile"
+  ],
+  "country_code": "NO",
+  "wmo_region": "Europe",
+  "uri": "https://data.actris.eu/facility/bwkw",
+  "identifier_type": "other PID",
+  "active": true,
+  "actris_national_facility": "not labelled",
+  "gawid_uri": "None",
+  "extra_metadata": {
+   "insitu": {
+    "ebas_station_code": "NO1000R",
+    "ebas_station_name": "RV Helmer Hanssen",
+    "ebas_station_alt": 0.0,
+    "ebas_country_code": "NO"
+   }
+  }
+ }
+}

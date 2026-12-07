@@ -1,0 +1,132 @@
+{
+  "git_revision": "99ed08d76cfe71e1508fc1ec648ff0c723aeb83b",
+  "paths_before_in_committed_allowlist": {
+    "DEIMS": 149,
+    "ICOS": 8,
+    "ACTRIS": 23
+  },
+  "paths_before_note": "ICOS = 8 SPARQL variable names; ACTRIS = paths of the first list record; DEIMS = paths of the cached detail records (first three list items per list).",
+  "paths_after": {
+    "ICOS": 44,
+    "ACTRIS_detail_all_records": 23,
+    "ACTRIS_list_all_records": 23,
+    "DEIMS": "not refetched"
+  },
+  "records": {
+    "ICOS_stations": 541,
+    "ACTRIS_facilities": 1524,
+    "ICOS_paired_in_raw": 16,
+    "ICOS_paired_expected": 16,
+    "ACTRIS_paired_in_raw": 9,
+    "ACTRIS_paired_expected": 9
+  },
+  "actris_detail_identical_to_list_record": 1524,
+  "paths_outside_table_a": {
+    "ICOS": {
+      "n": 23,
+      "paths": [
+        "http://meta.icos-cp.eu/ontologies/cpmeta/hasAssociatedNetwork",
+        "http://meta.icos-cp.eu/ontologies/cpmeta/hasAssociatedPublication",
+        "http://meta.icos-cp.eu/ontologies/cpmeta/hasClimateZone",
+        "http://meta.icos-cp.eu/ontologies/cpmeta/hasDepiction",
+        "http://meta.icos-cp.eu/ontologies/cpmeta/hasDocumentationObject",
+        "http://meta.icos-cp.eu/ontologies/cpmeta/hasDocumentationUri",
+        "http://meta.icos-cp.eu/ontologies/cpmeta/hasEcosystemType",
+        "http://meta.icos-cp.eu/ontologies/cpmeta/hasEmail",
+        "http://meta.icos-cp.eu/ontologies/cpmeta/hasEtcId",
+        "http://meta.icos-cp.eu/ontologies/cpmeta/hasFunding",
+        "http://meta.icos-cp.eu/ontologies/cpmeta/hasLabelingDate",
+        "http://meta.icos-cp.eu/ontologies/cpmeta/hasMeanAnnualPrecip",
+        "http://meta.icos-cp.eu/ontologies/cpmeta/hasMeanAnnualRadiation",
+        "http://meta.icos-cp.eu/ontologies/cpmeta/hasMeanAnnualTemp",
+        "http://meta.icos-cp.eu/ontologies/cpmeta/hasOperationalPeriod",
+        "http://meta.icos-cp.eu/ontologies/cpmeta/hasOtcId",
+        "http://meta.icos-cp.eu/ontologies/cpmeta/hasSpatialCoverage",
+        "http://meta.icos-cp.eu/ontologies/cpmeta/isDiscontinued",
+        "http://meta.icos-cp.eu/ontologies/cpmeta/operatesOn",
+        "http://purl.org/dc/terms/description",
+        "http://www.w3.org/2000/01/rdf-schema#comment",
+        "http://www.w3.org/2000/01/rdf-schema#seeAlso",
+        "http://www.w3.org/ns/dcat#contactPoint"
+      ]
+    },
+    "ACTRIS": {
+      "n": 0,
+      "paths": []
+    }
+  },
+  "table_a_changes": [
+    {
+      "ri": "ACTRIS",
+      "change": "not_in_cached_response -> absent_from_all_records",
+      "n": 3
+    },
+    {
+      "ri": "ACTRIS",
+      "change": "populated -> populated",
+      "n": 13
+    },
+    {
+      "ri": "ICOS",
+      "change": "not_in_cached_response -> populated",
+      "n": 13
+    },
+    {
+      "ri": "ICOS",
+      "change": "populated -> populated",
+      "n": 7
+    }
+  ],
+  "icos_fetch": {
+    "endpoint": "https://meta.icos-cp.eu/sparql",
+    "n_rows": 18643,
+    "pages": [
+      {
+        "file": "page_0001.json",
+        "sha256": "d78c585b6db8f14661af0ac915ae72c5b204a4bacd0d57076390bd8d0618ec32",
+        "bytes": 1958043,
+        "retrieved_at": "2026-12-07T16:02:51+00:00",
+        "n_rows": 5000
+      },
+      {
+        "file": "page_0002.json",
+        "sha256": "05c1bbcb3971c51cd9b8f1e402c7e17b801ee89f88714f360936892e01041a3b",
+        "bytes": 1988566,
+        "retrieved_at": "2026-12-07T16:02:53+00:00",
+        "n_rows": 5000
+      },
+      {
+        "file": "page_0003.json",
+        "sha256": "08e4116acd4ec306126688eda61bfde7017c6c88312002b4be574b44991a63ee",
+        "bytes": 2008690,
+        "retrieved_at": "2026-12-07T16:02:54+00:00",
+        "n_rows": 5000
+      },
+      {
+        "file": "page_0004.json",
+        "sha256": "996ede57f88b318e243f6e5ade8610440ed1f3fb523603199cf81f137b21b85f",
+        "bytes": 1486387,
+        "retrieved_at": "2026-12-07T16:02:55+00:00",
+        "n_rows": 3643
+      }
+    ],
+    "query": "prefix cpmeta: <http://meta.icos-cp.eu/ontologies/cpmeta/>\nselect ?uri ?p ?o\nwhere {{\n  ?uri cpmeta:hasStationId ?stationId .\n  ?uri ?p ?o .\n}}\norder by str(?uri) str(?p) str(?o)\nlimit {limit}\noffset {offset}"
+  },
+  "actris_fetch": {
+    "endpoint": "https://prod-actris-md.nilu.no/api/facilities/{facility_id}",
+    "n_requested": 1524,
+    "n_cached": 1524,
+    "n_failures": 0,
+    "first_retrieved_at": "2026-12-07T16:02:28+00:00",
+    "last_retrieved_at": "2026-12-07T16:04:45+00:00",
+    "list": {
+      "endpoint": "https://prod-actris-md.nilu.no/api/facilities",
+      "file": "data/raw/actris_facilities.json",
+      "source": "existing cache",
+      "sha256": "a421ab152674b80aa341b8f98e89c6c61567e03a0248948ef993813d02c5e3b1",
+      "bytes": 839080,
+      "n_records": 1524
+    },
+    "detail_sha256_list_file": "outputs/widened_fetch_actris_detail_checksums.csv"
+  }
+}

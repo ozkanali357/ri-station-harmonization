@@ -82,6 +82,16 @@ python scripts/compare_fields_definition_backed.py     # second set of three tab
 
 `data/mappings/deims_model_field_mapping.csv` links model fields to DEIMS API field paths by hand with a `relation`: `direct` (exact string rule), `curated` (judgement from names) and `component` / `candidate` (listed, never used to copy a definition). Only `direct` and `curated` rows give a DEIMS API field the model's definition; `outputs/deims_model_mapping_unmapped.csv` lists what is left on both sides. ACTRIS: the OpenAPI `Facility` schema has no `description` for any property. Three vocabulary concepts have a label equal to a field name (`facility_type`, `identifier`, `identifier_type`); `outputs/actris_field_definitions.csv` lists them by label and URI only, as candidates. **No ACTRIS vocabulary text is stored or fetched**: the vocabulary's licence is unknown, so the concepts' definitions are never read, and all 16 ACTRIS fields stay flagged. `compare_fields_definition_backed.py` writes `outputs/field_similarity_definition_backed_*.csv` (field names and scores, no text) and a manifest next to the name-only tables, which are not changed: its text is the definition alone where a field has one, else the field name.
 
+### Widened ICOS and ACTRIS field fetch (raw baseline, new run)
+
+```bash
+python scripts/fetch_icos_station_properties.py       # every direct ?p ?o of every cpmeta:hasStationId resource
+python scripts/fetch_actris_facility_details.py       # GET /api/facilities/{facilityId} for every facility in the list
+python scripts/widened_field_coverage.py              # paths found vs the pilot caches; Table A rows (read-only)
+```
+
+The pilot ICOS query names 8 variables per station; the first script asks for all of them (resources are returned as URIs, nothing is dereferenced). The second uses the per-facility call that the ACTRIS OpenAPI document declares. Raw responses are cached byte-for-byte in `data/raw/icos_station_properties/` and `data/raw/actris_facility_details/` (not committed) with endpoint, retrieval time and SHA-256 in each `manifest.json`. `widened_field_coverage.py` writes `outputs/widened_fetch_paths.csv`, `outputs/widened_fetch_table_a_rows.csv`, `outputs/widened_fetch_run.json` and `outputs/widened_fetch_actris_detail_checksums.csv`: field paths and counts only, no field values. It does not edit Table A, `RESULTS.md` or the ground truth. ICOS stations may carry a `hasEmail` contact property and the ACTRIS schema declares `contact_person`; the raw caches stay local and no value from them is read into any committed file.
+
 ## Manual review
 
 Open `outputs/review_sheet.csv`; for every reviewed row fill `same_place` with `yes` or `no`, `checked_by`, `checked_at` (ISO date), and evidence based on both landing pages. Copy only the ground-truth columns into `data/ground_truth/manual_pairs.csv`, then run offline again. Keep confirmed non-matches.
