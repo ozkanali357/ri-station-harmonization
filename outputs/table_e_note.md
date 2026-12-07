@@ -33,11 +33,10 @@ Records with a non-empty value divided by records in the fetch; per-row values a
 
 | RI | records in fetch | populated rows with a fill rate | median fill rate | rows at 100% | rows below 50% |
 |---|---|---|---|---|---|
-| DEIMS | not computed | 0 | not computed | 0 | 0 |
+| DEIMS | 20 | 64 | 65.0% | 13 | 22 |
 | ICOS | 541 | 20 | 30.0% | 3 | 11 |
 | ACTRIS | 1524 | 13 | 100.0% | 7 | 2 |
 
-- Not computed: DEIMS fill rates: `data/raw/deims_detail/*.json` (git-ignored raw cache) is absent in this checkout; run the script where it exists to fill the DEIMS cells.
 
 ## Caveats
 

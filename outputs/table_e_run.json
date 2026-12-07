@@ -4,11 +4,12 @@
   "inputs": [
     "outputs/site_terms_fields.csv",
     "outputs/widened_fetch_table_a_rows.csv",
-    "outputs/widened_fetch_run.json"
+    "outputs/widened_fetch_run.json",
+    "data/raw/deims_detail/*.json"
   ],
   "concept_grouping": "exact `canonical_concept` text, no cross-RI map",
   "records_in_fetch": {
-    "DEIMS": null,
+    "DEIMS": 20,
     "ICOS": 541,
     "ACTRIS": 1524
   },
@@ -20,8 +21,13 @@
     "2": 1,
     "3": 0
   },
-  "not_computed": [
-    "DEIMS fill rates: `data/raw/deims_detail/*.json` (git-ignored raw cache) is absent in this checkout; run the script where it exists to fill the DEIMS cells."
-  ],
-  "deims_populated_rows_with_zero_records": []
+  "not_computed": [],
+  "deims_populated_rows_with_zero_records": [
+    "environmentalCharacteristics.ecosystemType[0].uri",
+    "environmentalCharacteristics.eunisHabitat[0].uri",
+    "environmentalCharacteristics.landforms[0].uri",
+    "general.yearClosed",
+    "infrastructure.collection[0].uri",
+    "infrastructure.data.policy.url[0].title"
+  ]
 }
