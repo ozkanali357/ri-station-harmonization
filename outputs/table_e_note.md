@@ -15,7 +15,7 @@ Grouping: exact `canonical_concept` text, no cross-RI map. 116 concept groups.
 
 Groups that have a row in more than one RI: 1 (`identifier`).
 
-`canonical_concept` in Table A is each RI's own field name, reused verbatim from `final_field_comparison.csv`; no cross-RI concept map is in the repository yet (Table D). With exact-name grouping a group can be populated in more than one RI only when two RIs use the same field name, which does not show that the fields mean the same. A hand-checked grouping can be passed with `--concept-map` (`ri,canonical_concept,concept_group`) and the table is recomputed.
+`canonical_concept` in Table A is each RI's own field name, reused verbatim from `final_field_comparison.csv`; no hand_checked cross-RI map is in the repository yet (Table D, `outputs/table_d_concepts.csv`). With exact-name grouping a group can be populated in more than one RI only when two RIs use the same field name, which does not show that the fields mean the same. The hand_checked rows of a Table D file can be passed with `--concept-map` and the table is recomputed.
 
 ## 2. Row coverage per RI (not blended)
 

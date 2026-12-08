@@ -1,0 +1,311 @@
+"""Offline tests for Table D (cross-RI field matches) and the Table E ``--concept-map`` filter.
+
+Small frames for the logic; the committed inputs for the end-to-end checks. The network, the pinned MiniLM
+weights and the git-ignored raw caches are never touched: the local similarity step is tested with a toy
+embedder that only stands in for the model, never for results.
+"""
+import importlib.util
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load(name):
+    sys.path.insert(0, str(ROOT))
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+td = _load("build_table_d")
+sim_mod = _load("table_d_similarity")
+te = _load("build_table_e")
+
+HAND_COLS = td.HAND_COLUMNS
+
+
+def _fields(spec):
+    """spec: list of (ri, field, baseline)."""
+    rows = [td._field_row(ri, f, [f], "populated", 5, 10, base) for ri, f, base in spec]
+    df = pd.DataFrame(rows)
+    cls = [td.classify_field(f) for f in df.field]
+    df["topic_class"], df["field_batch"], df["batch_reason"] = zip(*cls)
+    df["similarity_eligible"] = ~df.field.map(lambda f: bool(td.CONTACT_RE.search(f)))
+    df["ri_rank"] = df.ri.map(td.RI_RANK)
+    return df
+
+
+def _sim(rows):
+    return pd.DataFrame(rows, columns=["ri_a", "field_a", "ri_b", "field_b", "minilm_name_sim"])
+
+
+def _hand(rows):
+    return pd.DataFrame(rows, columns=HAND_COLS)
+
+
+# ---- classification and batches -------------------------------------------------------------------
+
+@pytest.mark.parametrize("name,cls,batch", [
+    ("geographic.coordinates", "core_site_metadata", "1"),
+    ("geographic.elevation.avg", "core_site_metadata", "1"),
+    ("general.yearEstablished", "core_site_metadata", "1"),
+    ("hasStationId", "core_site_metadata", "1"),
+    ("general.siteType", "core_site_metadata", "1"),
+    ("environmentalCharacteristics.airTemperature.unit", "meteorology_soil", "2"),
+    ("hasMeanAnnualPrecip", "meteorology_soil", "2"),
+    ("environmentalCharacteristics.soils", "meteorology_soil", "2"),
+    ("infrastructure.accessType", "other", "unbatched"),
+    ("hasFunding", "other", "unbatched"),
+])
+def test_classify_field(name, cls, batch):
+    c, b, _ = td.classify_field(name)
+    assert (c, b) == (cls, batch)
+
+
+def test_pair_batch_prefers_meteorology_soil():
+    assert td.batch_of_classes(["core_site_metadata", "meteorology_soil"])[0] == "2"
+    assert td.batch_of_classes(["other", "core_site_metadata"])[0] == "1"
+    assert td.batch_of_classes(["other", "other"])[0] == "unbatched"
+
+
+# ---- proposals -------------------------------------------------------------------------------------
+
+def test_mutual_best_requires_both_directions():
+    sim = _sim([("DEIMS", "a1", "ICOS", "b1", 0.9), ("DEIMS", "a1", "ICOS", "b2", 0.8),
+                ("DEIMS", "a2", "ICOS", "b1", 0.95), ("DEIMS", "a2", "ICOS", "b2", 0.1)])
+    eligible = {("DEIMS", "a1"), ("DEIMS", "a2"), ("ICOS", "b1"), ("ICOS", "b2")}
+    got = {(p["field_a"], p["field_b"]) for p in td.mutual_best_pairs(sim, eligible)}
+    assert got == {("a2", "b1")}                      # a1's best (b1) prefers a2: not mutual
+
+
+def test_mutual_best_skips_ineligible_fields():
+    sim = _sim([("DEIMS", "a1", "ICOS", "hasEmail", 0.99), ("DEIMS", "a1", "ICOS", "b2", 0.2)])
+    got = td.mutual_best_pairs(sim, {("DEIMS", "a1"), ("ICOS", "b2")})
+    assert [(p["field_a"], p["field_b"]) for p in got] == [("a1", "b2")]
+
+
+# ---- grouping --------------------------------------------------------------------------------------
+
+def test_exact_name_group_and_nothing_starts_hand_checked():
+    f = _fields([("ICOS", "identifier", True), ("ACTRIS", "identifier", True), ("DEIMS", "x", True)])
+    out = td.build_groups(f, [], _hand([]))
+    bases = {tuple(m[0] for m in g["members"]): g["basis"] for g in out["groups"]}
+    assert bases[("ICOS", "ACTRIS")] == "exact_name"
+    assert bases[("DEIMS",)] == ""
+    assert all(g["basis"] != "hand_checked" for g in out["groups"])
+
+
+def _prop(ra, fa, rb, fb, s):
+    return {"ri_a": ra, "field_a": fa, "ri_b": rb, "field_b": fb, "minilm_name_sim": s,
+            "rank_a_to_b": 1, "rank_b_to_a": 1}
+
+
+def test_three_way_group_needs_all_three_pairs():
+    f = _fields([("DEIMS", "a", True), ("ICOS", "b", True), ("ACTRIS", "c", True)])
+    two = [_prop("DEIMS", "a", "ICOS", "b", 0.9), _prop("ICOS", "b", "ACTRIS", "c", 0.8)]
+    groups = td.build_groups(f, two, _hand([]))["groups"]
+    assert sorted(len(g["members"]) for g in groups) == [1, 2]       # no chaining a-b-c
+    three = two + [_prop("DEIMS", "a", "ACTRIS", "c", 0.7)]
+    groups = td.build_groups(f, three, _hand([]))["groups"]
+    assert [len(g["members"]) for g in groups] == [3]
+    assert groups[0]["basis"] == "proposed_by_similarity"
+
+
+def test_proposal_never_extends_exact_name_row():
+    f = _fields([("DEIMS", "a", True), ("ICOS", "identifier", True), ("ACTRIS", "identifier", True)])
+    props = [_prop("DEIMS", "a", "ICOS", "identifier", 0.9), _prop("DEIMS", "a", "ACTRIS", "identifier", 0.9)]
+    groups = td.build_groups(f, props, _hand([]))["groups"]
+    by_size = sorted(len(g["members"]) for g in groups)
+    assert by_size == [1, 2]
+    two = next(g for g in groups if len(g["members"]) == 2)
+    assert two["basis"] == "exact_name"
+
+
+def test_one_field_per_ri_in_a_row():
+    f = _fields([("DEIMS", "a", True), ("ICOS", "b1", True), ("ICOS", "b2", True)])
+    props = [_prop("DEIMS", "a", "ICOS", "b1", 0.9), _prop("DEIMS", "a", "ICOS", "b2", 0.8)]
+    groups = td.build_groups(f, props, _hand([]))["groups"]
+    assert all(len({m[0] for m in g["members"]}) == len(g["members"]) for g in groups)
+
+
+def test_hand_checked_yes_makes_a_frozen_row_and_no_blocks_proposal():
+    f = _fields([("DEIMS", "a", True), ("ICOS", "b", True), ("ACTRIS", "c", True)])
+    hand = _hand([("DEIMS", "a", "ICOS", "b", "yes", "both landing pages checked", "ali", "2026-12-08")])
+    props = [_prop("DEIMS", "a", "ACTRIS", "c", 0.9), _prop("ICOS", "b", "ACTRIS", "c", 0.9)]
+    groups = td.build_groups(f, props, hand)["groups"]
+    bases = {frozenset(m[0] for m in g["members"]): g["basis"] for g in groups}
+    assert bases[frozenset({"DEIMS", "ICOS"})] == "hand_checked"      # not extended by c
+    no = _hand([("DEIMS", "a", "ICOS", "b", "no", "different things", "ali", "2026-12-08")])
+    groups = td.build_groups(f, [_prop("DEIMS", "a", "ICOS", "b", 0.9)], no)["groups"]
+    assert [len(g["members"]) for g in groups] == [1, 1, 1]
+
+
+def test_incomplete_hand_checked_group_is_refused():
+    f = _fields([("DEIMS", "a", True), ("ICOS", "b", True), ("ACTRIS", "c", True)])
+    hand = _hand([("DEIMS", "a", "ICOS", "b", "yes", "e", "ali", "2026-12-08"),
+                  ("ICOS", "b", "ACTRIS", "c", "yes", "e", "ali", "2026-12-08")])
+    with pytest.raises(ValueError, match="not complete"):
+        td.build_groups(f, [], hand)
+
+
+def test_hand_file_needs_decision_and_reviewer(tmp_path):
+    f = _fields([("DEIMS", "a", True), ("ICOS", "b", True)])
+    p = tmp_path / "h.csv"
+    p.write_text(",".join(HAND_COLS) + "\nDEIMS,a,ICOS,b,yes,ev,,\n")
+    with pytest.raises(ValueError, match="checked_by"):
+        td.load_hand_checked(p, f)
+    p.write_text(",".join(HAND_COLS) + "\nDEIMS,a,ICOS,b,maybe,ev,ali,2026-12-08\n")
+    with pytest.raises(ValueError, match="yes or no"):
+        td.load_hand_checked(p, f)
+    p.write_text(",".join(HAND_COLS) + "\nDEIMS,a,ICOS,zzz,yes,ev,ali,2026-12-08\n")
+    with pytest.raises(ValueError, match="unknown field"):
+        td.load_hand_checked(p, f)
+    p.write_text(",".join(HAND_COLS) + "\n")
+    assert td.load_hand_checked(p, f).empty
+
+
+# ---- the committed inputs --------------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def built():
+    return td.build_all(write=False)
+
+
+def test_counts_on_committed_inputs(built):
+    c = built["run"]["counts"]
+    assert (c["rows_total"], c["baseline_total"], c["outside_baseline_total"]) == (140, 117, 23)
+    assert {ri: x["rows"] for ri, x in c["per_ri"].items()} == {"DEIMS": 81, "ICOS": 43, "ACTRIS": 16}
+    assert {ri: x["paths_listed"] for ri, x in c["per_ri"].items()} == {"DEIMS": 81, "ICOS": 44, "ACTRIS": 22}
+    assert c["paths_listed_total"] == 147
+    assert c["rows_by_basis"]["hand_checked"] == 0                 # nothing starts as hand_checked
+
+
+def test_every_field_is_in_exactly_one_row_and_basis_is_valid(built):
+    t, f = built["table"], built["fields"]
+    seen = [(ri, r[f"{ri}_field"]) for _, r in t.iterrows() for ri in td.RIS if r[f"{ri}_field"]]
+    assert len(seen) == len(set(seen)) == len(f)
+    assert set(t.match_basis) <= {"", *td.BASES}
+    assert (t[t.n_ris == 1].match_basis == "").all() and (t[t.n_ris > 1].match_basis != "").all()
+    assert t.concept_id.is_unique
+
+
+def test_baseline_117_flag_reproduces_the_117_reading(built):
+    f = built["fields"]
+    base_only = td.build_all(baseline_only=True, write=False)
+    assert len(base_only["fields"]) == 117
+    key = ["ri", "field", "field_paths", "status", "n_with_value", "fill_rate"]
+    a = f[f.baseline_117][key].reset_index(drop=True)
+    b = base_only["fields"][key].reset_index(drop=True)
+    pd.testing.assert_frame_equal(a, b)
+    assert not base_only["table"].baseline_117.eq(False).any()
+
+
+def test_contact_paths_are_withheld_and_never_scored(built):
+    f = built["fields"].set_index(["ri", "field"])
+    for name in ("hasEmail", "dcat#contactPoint"):
+        row = f.loc[("ICOS", name)]
+        assert row.status == "excluded_by_rule" and pd.isna(row.fill_rate) and not row.similarity_eligible
+    pairs = built["pairs"]
+    assert not ((pairs.field_a.isin(["hasEmail", "dcat#contactPoint"]))
+                | (pairs.field_b.isin(["hasEmail", "dcat#contactPoint"]))).any()
+
+
+def test_excluded_by_rule_rows_have_no_fill_rate(built):
+    f = built["fields"]
+    assert f[f.status == "excluded_by_rule"].fill_rate.isna().all()
+
+
+def test_review_order_is_batch_one_first(built):
+    p = built["pairs"]
+    rank = p.review_batch.map(td.BATCH_RANK)
+    assert rank.is_monotonic_increasing
+    assert list(p.review_order) == list(range(1, len(p) + 1))
+    assert (p.decision == "").all() and (p.checked_by == "").all()
+
+
+def test_no_email_address_or_definition_text_in_outputs(built, tmp_path):
+    t = built["table"].to_csv(index=False) + built["pairs"].to_csv(index=False)
+    assert not re.search(r"[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.[a-z]+", t)
+    assert "FLAGGED" not in t
+    assert "definition" not in " ".join(built["table"].columns).lower()
+
+
+def test_hand_checked_only_from_hand_file(tmp_path):
+    p = tmp_path / "h.csv"
+    p.write_text(",".join(HAND_COLS) + "\nICOS,identifier,ACTRIS,identifier,yes,landing pages,ali,2026-12-08\n")
+    res = td.build_all(hand_path=p, write=False)
+    t = res["table"]
+    assert (t.match_basis == "hand_checked").sum() == 1
+    row = t[t.match_basis == "hand_checked"].iloc[0]
+    assert (row.ICOS_field, row.ACTRIS_field) == ("identifier", "identifier") and row.review_order == ""
+
+
+# ---- local similarity step --------------------------------------------------------------------------
+
+def _toy_embed(texts):
+    """Stands in for MiniLM in tests only: character-count vectors."""
+    return np.array([[t.lower().count(c) for c in "abcdefghijklmnopqrstuvwxyz"] for t in texts], dtype=float)
+
+
+def test_cross_ri_similarity_is_exact_brute_force_over_all_pairs():
+    f = _fields([("DEIMS", "alpha", True), ("DEIMS", "beta", True), ("ICOS", "alpha", True),
+                 ("ICOS", "hasEmail", False), ("ACTRIS", "gamma", True)])
+    out = sim_mod.cross_ri_similarity(f, _toy_embed)
+    assert len(out) == 2 * 1 + 2 * 1 + 1 * 1             # DEIMS-ICOS, DEIMS-ACTRIS, ICOS-ACTRIS; hasEmail left out
+    assert not out.field_b.eq("hasEmail").any() and not out.field_a.eq("hasEmail").any()
+    same = out[(out.field_a == "alpha") & (out.field_b == "alpha")].minilm_name_sim.iloc[0]
+    assert same == 1.0
+    assert (out.ri_a.map(td.RI_RANK) < out.ri_b.map(td.RI_RANK)).all()
+
+
+def test_regression_check_flags_a_drift(tmp_path):
+    new = _sim([("DEIMS", "a", "ICOS", "b", 0.5), ("DEIMS", "a", "ICOS", "c", 0.2)])
+    old = tmp_path / "old.csv"
+    old.write_text("ri_a,field_a,ri_b,field_b,minilm_name_sim\nDEIMS,a,ICOS,b,0.5001\nDEIMS,a,ICOS,c,0.2\n")
+    ok = sim_mod.regression_check(new, {("DEIMS", "ICOS"): old}, 0.0005)
+    assert ok["ok"] and ok["pairs_compared"] == 2
+    old.write_text("ri_a,field_a,ri_b,field_b,minilm_name_sim\nDEIMS,a,ICOS,b,0.6\nDEIMS,a,ICOS,c,0.2\n")
+    assert not sim_mod.regression_check(new, {("DEIMS", "ICOS"): old}, 0.0005)["ok"]
+
+
+# ---- Table E --concept-map ----------------------------------------------------------------------------
+
+def _table_d_file(tmp_path):
+    cols = ["concept_id", "match_basis"] + [f"{ri}_field" for ri in td.RIS]
+    rows = [["TD-001", "hand_checked", "geographic.country", "countryCode", "country_code"],
+            ["TD-002", "proposed_by_similarity", "general.siteName", "title", ""],
+            ["TD-003", "exact_name", "", "identifier", "identifier"],
+            ["TD-004", "", "general.abstract", "", ""]]
+    p = tmp_path / "d.csv"
+    pd.DataFrame(rows, columns=cols).to_csv(p, index=False)
+    return p
+
+
+def test_concept_map_reads_only_hand_checked_rows(tmp_path):
+    cmap, info = te.load_concept_map(_table_d_file(tmp_path))
+    assert set(cmap.concept_group) == {"TD-001"}
+    assert set(zip(cmap.ri, cmap.canonical_concept)) == {("DEIMS", "geographic.country"), ("ICOS", "countryCode"),
+                                                         ("ACTRIS", "country_code")}
+    assert info["hand_checked_rows"] == 1
+    assert info["ignored_rows_by_basis"] == {"proposed_by_similarity": 1, "exact_name": 1, "(empty)": 1}
+
+
+def test_concept_map_refuses_a_file_without_match_basis(tmp_path):
+    p = tmp_path / "legacy.csv"
+    pd.DataFrame([["ICOS", "x", "g"]], columns=["ri", "canonical_concept", "concept_group"]).to_csv(p, index=False)
+    with pytest.raises(SystemExit):
+        te.load_concept_map(p)
+
+
+def test_default_table_e_grouping_is_unchanged_without_a_map():
+    a = pd.DataFrame([{"canonical_concept": "identifier", "ri": ri, "status": "populated"} for ri in ("ICOS", "ACTRIS")])
+    c = te.concept_table(a)
+    assert list(c.concept_group) == ["identifier"] and int(c.n_ris_populated.iloc[0]) == 2

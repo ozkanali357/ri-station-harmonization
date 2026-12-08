@@ -92,6 +92,17 @@ python scripts/widened_field_coverage.py              # paths found vs the pilot
 
 The pilot ICOS query names 8 variables per station; the first script asks for all of them (resources are returned as URIs, nothing is dereferenced). The second uses the per-facility call that the ACTRIS OpenAPI document declares. Raw responses are cached byte-for-byte in `data/raw/icos_station_properties/` and `data/raw/actris_facility_details/` (not committed) with endpoint, retrieval time and SHA-256 in each `manifest.json`. `widened_field_coverage.py` writes `outputs/widened_fetch_paths.csv`, `outputs/widened_fetch_table_a_rows.csv`, `outputs/widened_fetch_run.json` and `outputs/widened_fetch_actris_detail_checksums.csv`: field paths and counts only, no field values. It does not edit Table A, `RESULTS.md` or the ground truth. ICOS stations may carry a `hasEmail` contact property and the ACTRIS schema declares `contact_person`; the raw caches stay local and no value from them is read into any committed file.
 
+### Table D: cross-RI field matches (new, unreviewed)
+
+```bash
+python scripts/build_table_d.py                  # from committed files only; writes outputs/table_d_*.{csv,md,json}
+python scripts/build_table_d.py --baseline-only  # the 117-field reading, files suffixed _baseline117
+python scripts/table_d_similarity.py             # LOCAL step, needs huggingface.co and the pinned MiniLM weights
+python scripts/build_table_e.py --concept-map outputs/table_d_concepts.csv   # uses hand_checked rows only
+```
+
+`outputs/table_d_concepts.csv` has one row per concept with one column group per RI (field, path, status, fill rate) for the 117 Table A fields (`baseline_117` true) plus the widened ICOS paths outside them. `match_basis` is `exact_name` (same field name), `proposed_by_similarity` (MiniLM similarity of field names, mutual best match, unreviewed) or `hand_checked`; only `hand_checked` counts as agreement and nothing starts there. A person fills `decision`, `evidence`, `checked_by` and `checked_at` for pairs in `outputs/table_d_review_pairs.csv` (review order: batch 1 core site metadata, batch 2 meteorology and soil) and copies the decided rows into `data/mappings/table_d_hand_checked.csv`; the next build turns them into `hand_checked` rows. The widened ICOS paths have no similarity scores until `table_d_similarity.py` has been run locally; it checks its baseline pairs against the committed pinned run before writing. Field names, paths and counts only: no definition text, no values, no contact data. See `outputs/table_d_note.md` for the counts.
+
 ## Manual review
 
 Open `outputs/review_sheet.csv`; for every reviewed row fill `same_place` with `yes` or `no`, `checked_by`, `checked_at` (ISO date), and evidence based on both landing pages. Copy only the ground-truth columns into `data/ground_truth/manual_pairs.csv`, then run offline again. Keep confirmed non-matches.

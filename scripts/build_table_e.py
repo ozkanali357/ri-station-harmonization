@@ -7,7 +7,10 @@ and the committed widened-fetch counts (``outputs/widened_fetch_table_a_rows.csv
   ``in_scope`` true, populated rows, and coverage against both denominators.
 * ``outputs/table_e_concepts.csv``      per canonical concept: populated or not in each RI and in
   how many of the 3 RIs (headline view). Concepts are grouped by exact ``canonical_concept`` text
-  unless ``--concept-map`` supplies a hand-made grouping (``ri,canonical_concept,concept_group``).
+  unless ``--concept-map`` supplies a grouping. That option reads a Table D file
+  (``outputs/table_d_concepts.csv``) and uses ONLY its ``hand_checked`` rows; rows with any other
+  ``match_basis`` (``exact_name``, ``proposed_by_similarity``, empty) are ignored, and a file without a
+  ``match_basis`` column is refused. Without the option nothing changes.
 * ``outputs/table_e_fill_rates.csv``    per populated row: records with a value / records in the fetch.
 * ``outputs/table_e_note.md`` and ``outputs/table_e_run.json``  the numbers above in prose, the caveats
   and what could not be computed.
@@ -18,7 +21,7 @@ empty and the note says so. Nothing is mocked or estimated.
 
 Only paths and counts are written; no field value from any source, contact fields included.
 
-    python scripts/build_table_e.py [--concept-map PATH]
+    python scripts/build_table_e.py [--concept-map outputs/table_d_concepts.csv]
 """
 from __future__ import annotations
 
@@ -52,6 +55,27 @@ OUT_RUN = ROOT / "outputs" / "table_e_run.json"
 RIS = ("DEIMS", "ICOS", "ACTRIS")
 STATUSES = ("populated", "empty_in_source", "not_offered", "excluded_by_rule")
 FETCH_DATE = "2026-12-07"
+
+
+def load_concept_map(path: Path) -> tuple[pd.DataFrame, dict]:
+    """Groups from the ``hand_checked`` rows of a Table D file: ``ri, canonical_concept, concept_group``.
+
+    Table D has one row per concept with ``<RI>_field`` columns; every field of a hand_checked row is mapped
+    to the row's ``concept_id``. Any other ``match_basis`` is ignored, never read as agreement.
+    """
+    df = pd.read_csv(path, keep_default_na=False, dtype=str)
+    need = ["concept_id", "match_basis"] + [f"{ri}_field" for ri in RIS]
+    missing = [c for c in need if c not in df.columns]
+    if missing:
+        sys.exit(f"{path}: not a Table D file (missing columns {missing}); --concept-map reads only the "
+                 "hand_checked rows of outputs/table_d_concepts.csv")
+    hand = df[df.match_basis == "hand_checked"]
+    rows = [{"ri": ri, "canonical_concept": r[f"{ri}_field"], "concept_group": r["concept_id"]}
+            for _, r in hand.iterrows() for ri in RIS if r[f"{ri}_field"]]
+    info = {"hand_checked_rows": int(len(hand)),
+            "ignored_rows_by_basis": {str(k): int(v) for k, v in df[df.match_basis != "hand_checked"]
+                                      .match_basis.map(lambda b: b or "(empty)").value_counts().items()}}
+    return pd.DataFrame(rows, columns=["ri", "canonical_concept", "concept_group"]), info
 
 
 def _truthy(series: pd.Series) -> pd.Series:
@@ -176,10 +200,10 @@ def build_note(cov_df: pd.DataFrame, concepts: pd.DataFrame, summary: dict[str, 
              + (f" ({', '.join(f'`{g}`' for g in shared.concept_group)})." if len(shared) else "."))
     L.append("")
     L.append("`canonical_concept` in Table A is each RI's own field name, reused verbatim from "
-             "`final_field_comparison.csv`; no cross-RI concept map is in the repository yet (Table D). With "
+             "`final_field_comparison.csv`; no hand_checked cross-RI map is in the repository yet (Table D, `outputs/table_d_concepts.csv`). With "
              "exact-name grouping a group can be populated in more than one RI only when two RIs use the same "
-             "field name, which does not show that the fields mean the same. A hand-checked grouping can be "
-             "passed with `--concept-map` (`ri,canonical_concept,concept_group`) and the table is recomputed.\n")
+             "field name, which does not show that the fields mean the same. The hand_checked rows of a Table D "
+             "file can be passed with `--concept-map` and the table is recomputed.\n")
     L.append("## 2. Row coverage per RI (not blended)\n")
     L.append("| RI | rows | rows with in_scope true | populated | empty_in_source | not_offered | excluded_by_rule | populated / rows | populated / in-scope rows |")
     L.append("|---|---|---|---|---|---|---|---|---|")
@@ -310,7 +334,8 @@ def run_finland_only(table_a: pd.DataFrame, deims_counts: dict[str, int] | None,
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--concept-map", type=Path, help="CSV ri,canonical_concept,concept_group (optional)")
+    ap.add_argument("--concept-map", type=Path,
+                    help="Table D file (outputs/table_d_concepts.csv); only its hand_checked rows are used (optional)")
     ap.add_argument("--finland-only", action="store_true")
     args = ap.parse_args(argv)
 
@@ -321,7 +346,7 @@ def main(argv: list[str] | None = None) -> int:
     leftover = table_a[table_a.status == "not_in_cached_response"]
     if len(leftover):
         sys.exit(f"{len(leftover)} rows still have status not_in_cached_response: run scripts/refresh_table_a_status.py first")
-    concept_map = pd.read_csv(args.concept_map, keep_default_na=False) if args.concept_map else None
+    concept_map, map_info = (load_concept_map(args.concept_map) if args.concept_map else (None, None))
 
     not_computed, anomalies = [], []
     deims_counts = deims_total = None
@@ -352,8 +377,9 @@ def main(argv: list[str] | None = None) -> int:
         "inputs": ["outputs/site_terms_fields.csv", "outputs/widened_fetch_table_a_rows.csv",
                    "outputs/widened_fetch_run.json"] + ([str(args.concept_map)] if args.concept_map else [])
                   + (["data/raw/deims_detail/*.json"] if deims_counts is not None else []),
-        "concept_grouping": (f"hand-made map `{args.concept_map.name}`" if args.concept_map
-                             else "exact `canonical_concept` text, no cross-RI map"),
+        "concept_grouping": (f"hand_checked rows of `{args.concept_map.name}` ({map_info['hand_checked_rows']} rows; "
+                             f"other match_basis values ignored: {map_info['ignored_rows_by_basis']})"
+                             if args.concept_map else "exact `canonical_concept` text, no cross-RI map"),
         "records_in_fetch": {"DEIMS": deims_total,
                              "ICOS": widened_run["records"]["ICOS_stations"],
                              "ACTRIS": widened_run["records"]["ACTRIS_facilities"]},
