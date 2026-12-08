@@ -70,13 +70,22 @@ HAND_COLUMNS = ["ri_a", "field_a", "ri_b", "field_b", "decision", "evidence", "c
 
 RIS = ("DEIMS", "ICOS", "ACTRIS")
 RI_RANK = {ri: i for i, ri in enumerate(RIS)}
+# human-facing name; the internal key (CSV values, column names) stays DEIMS. eLTER is the research
+# infrastructure, DEIMS-SDR the multi-network registry that serves its site records.
+RI_LABEL = {"DEIMS": "eLTER (via DEIMS-SDR)"}
+
+
+def ri_label(ri: str) -> str:
+    return RI_LABEL.get(ri, ri)
+
 BASES = ("exact_name", "proposed_by_similarity", "hand_checked")
 BASIS_RANK = {"hand_checked": 3, "exact_name": 2, "proposed_by_similarity": 1}
 FETCH_DATE = "2026-12-07"
 
-# Review batches. Batch 2 = meteorology and soil. Batch 1 = core site metadata. Everything else stays
-# "unbatched" until a person decides where it belongs. First matching rule wins; the rule is written
-# to the row (``batch_reason``) so the assignment can be audited. Rules look at the field name only.
+# Review batches. Batch 2 = meteorology and soil. Batch 1 = core site metadata and, by decision of 8 Dec 2026,
+# everything else (so every multi-RI row is reviewed in batch 1 or 2); such fields carry the reason
+# ``other_folded_into_batch_1``. First matching rule wins; the rule is written to the row (``batch_reason``)
+# so the assignment can be audited. Rules look at the field name only.
 MET_SOIL_RULES = [("meteorology_soil", r"airtemperature|precipitation|meanannual|soil|radiation|humidity|wind")]
 CORE_RULES = [
     ("elevation", r"elevation|altitude|_alt\b|ebas_station_alt"),
@@ -93,7 +102,8 @@ CORE_RULES = [
                              r"actris_national_facility|lterSiteClassification"),
 ]
 CONTACT_RE = re.compile(r"contact|hasemail|email", re.I)
-BATCH_RANK = {"1": 0, "2": 1, "unbatched": 2}
+BATCH_RANK = {"1": 0, "2": 1}
+FOLDED_REASON = "other_folded_into_batch_1"
 
 
 def classify_field(name: str) -> tuple[str, str, str]:
@@ -105,7 +115,7 @@ def classify_field(name: str) -> tuple[str, str, str]:
     for reason, pat in CORE_RULES:
         if re.search(pat.lower(), low):
             return "core_site_metadata", "1", reason
-    return "other", "unbatched", ""
+    return "other", "1", FOLDED_REASON
 
 
 def batch_of_classes(classes) -> tuple[str, str]:
@@ -115,7 +125,7 @@ def batch_of_classes(classes) -> tuple[str, str]:
         return "2", "meteorology_soil"
     if "core_site_metadata" in classes:
         return "1", "core_site_metadata"
-    return "unbatched", ""
+    return "1", FOLDED_REASON
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -497,14 +507,14 @@ def build_note(table: pd.DataFrame, fields: pd.DataFrame, run: dict, suffix: str
          "|---|---|---|---|---|---|"]
     for ri in RIS:
         x = c["per_ri"][ri]
-        L.append(f"| {ri} | {x['rows']} | {x['baseline_117']} | {x['outside_baseline']} | {x['paths_listed']} | "
+        L.append(f"| {ri_label(ri)} | {x['rows']} | {x['baseline_117']} | {x['outside_baseline']} | {x['paths_listed']} | "
                  f"{x['paths_with_value_or_withheld']} |")
     L.append(f"| **total** | **{c['rows_total']}** | {c['baseline_total']} | {c['outside_baseline_total']} | "
              f"**{c['paths_listed_total']}** | **{c['paths_with_value_or_withheld_total']}** |")
     L.append("")
     L.append(f"{c['rows_total']} field rows and {c['paths_listed_total']} raw paths "
-             f"({c['paths_with_value_or_withheld_total']} with a value or withheld by rule). DEIMS paths are the Table A paths "
-             "(the DEIMS detail cache was not re-fetched); ICOS paths are the widened-fetch predicates; ACTRIS paths are "
+             f"({c['paths_with_value_or_withheld_total']} with a value or withheld by rule). eLTER (via DEIMS-SDR) paths are the Table A paths "
+             "(the DEIMS-SDR detail cache was not re-fetched); ICOS paths are the widened-fetch predicates; ACTRIS paths are "
              "the widened-fetch dotted paths, which Table A groups under `extra_metadata` and `location`. "
              "`outputs/site_terms_field_allowlist.csv` (an earlier path inventory, 180 rows) is not a basis for these counts. "
              "A total of 252 paths is not reproduced from the committed files.\n")
@@ -519,17 +529,16 @@ def build_note(table: pd.DataFrame, fields: pd.DataFrame, run: dict, suffix: str
     L.append("")
     best = run["similarity"]["best_score_by_ri_pair"]
     L.append("Similarity compares field names only and is weak evidence (best name score per RI pair in this build: "
-             + ", ".join(f"{k} {v:.4f}" for k, v in best.items())
+             + ", ".join(f"{' vs '.join(ri_label(x) for x in k.split('~'))} {v:.4f}" for k, v in best.items())
              + "). A proposal is a reason to look at a pair, not a finding.\n")
     L.append("## Review batches (rows still to check)\n")
     L.append("| review_batch | meaning | rows |\n|---|---|---|")
-    L.append(f"| 1 | core site metadata: identifiers, names, location, elevation, dates, site-level characteristics | {c['review_rows_by_batch'].get('1', 0)} |")
+    L.append(f"| 1 | core site metadata (identifiers, names, location, elevation, dates, site-level characteristics) and every other field that is not meteorology or soil | {c['review_rows_by_batch'].get('1', 0)} |")
     L.append(f"| 2 | meteorology and soil | {c['review_rows_by_batch'].get('2', 0)} |")
-    L.append(f"| unbatched | matches neither rule set; a person decides where it goes | {c['review_rows_by_batch'].get('unbatched', 0)} |")
     L.append("")
     L.append("Batches come from keyword rules on field names (`MET_SOIL_RULES`, `CORE_RULES` in the script); the "
-             "matching rule is in `batch_reason` of `outputs/table_d_review_pairs.csv`. A pair goes to batch 2 if either "
-             "field is meteorology/soil.\n")
+             "matching rule is in `batch_reason` of `outputs/table_d_review_pairs.csv` (`other_folded_into_batch_1` marks "
+             "a pair whose fields match no rule). A pair goes to batch 2 if either field is meteorology/soil.\n")
     L.append("## Similarity input\n")
     L.append(f"Source: `{run['similarity']['source']}`. Fields without similarity scores: "
              f"{run['similarity']['fields_without_scores']} (they stay single-RI rows unless the exact-name rule joins "
@@ -537,9 +546,9 @@ def build_note(table: pd.DataFrame, fields: pd.DataFrame, run: dict, suffix: str
     L.append("## Caveats\n")
     L.append("- `baseline_117` is per field and per row (true only when every field of the row is in Table A). "
              "`--baseline-only` rebuilds the table from the 117 fields alone, so both readings are reproducible.")
-    L.append("- Fill rates: DEIMS covers the 20 Finnish sites; ICOS (541 stations) and ACTRIS (1,524 facilities) the full "
+    L.append("- Fill rates: eLTER (via DEIMS-SDR) covers the 20 Finnish sites; ICOS (541 stations) and ACTRIS (1,524 facilities) the full "
              "widened fetch. Do not compare them side by side. `excluded_by_rule` rows have no fill rate.")
-    L.append(f"- {run['counts']['deims_populated_zero_fill']} DEIMS rows are `populated` in Table A but have a fill rate of 0 "
+    L.append(f"- {run['counts']['deims_populated_zero_fill']} eLTER (via DEIMS-SDR) rows are `populated` in Table A but have a fill rate of 0 "
              "in the committed Table E fill file; this is carried over unchanged (see `outputs/table_e_run.json`).")
     L.append("- ICOS `hasEmail` and `dcat#contactPoint` are contact paths: listed as `excluded_by_rule`, no fill rate, "
              "never entered into similarity.")
@@ -617,7 +626,7 @@ def build_all(baseline_only: bool = False, hand_path: Path = HAND, write: bool =
         "concept_rows": int(len(table)),
         "rows_by_basis": {b: int((table.match_basis == b).sum()) for b in BASES},
         "rows_single_ri": int((table.n_ris == 1).sum()),
-        "review_rows_by_batch": {k: int((review.review_batch == k).sum()) for k in ("1", "2", "unbatched")},
+        "review_rows_by_batch": {k: int((review.review_batch == k).sum()) for k in ("1", "2")},
         "review_pairs": int(len(pairs)),
         "deims_populated_zero_fill": int(((fields.ri == "DEIMS") & (fields.status == "populated")
                                           & (fields.n_with_value == 0)).sum()),

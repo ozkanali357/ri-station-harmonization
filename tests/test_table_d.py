@@ -62,8 +62,8 @@ def _hand(rows):
     ("environmentalCharacteristics.airTemperature.unit", "meteorology_soil", "2"),
     ("hasMeanAnnualPrecip", "meteorology_soil", "2"),
     ("environmentalCharacteristics.soils", "meteorology_soil", "2"),
-    ("infrastructure.accessType", "other", "unbatched"),
-    ("hasFunding", "other", "unbatched"),
+    ("infrastructure.accessType", "other", "1"),
+    ("hasFunding", "other", "1"),
 ])
 def test_classify_field(name, cls, batch):
     c, b, _ = td.classify_field(name)
@@ -73,7 +73,7 @@ def test_classify_field(name, cls, batch):
 def test_pair_batch_prefers_meteorology_soil():
     assert td.batch_of_classes(["core_site_metadata", "meteorology_soil"])[0] == "2"
     assert td.batch_of_classes(["other", "core_site_metadata"])[0] == "1"
-    assert td.batch_of_classes(["other", "other"])[0] == "unbatched"
+    assert td.batch_of_classes(["other", "other"]) == ("1", td.FOLDED_REASON)
 
 
 # ---- proposals -------------------------------------------------------------------------------------
@@ -223,6 +223,15 @@ def test_excluded_by_rule_rows_have_no_fill_rate(built):
     assert f[f.status == "excluded_by_rule"].fill_rate.isna().all()
 
 
+def test_no_row_or_pair_is_unbatched_and_note_uses_the_elter_label(built):
+    p, t = built["pairs"], built["table"]
+    assert set(p.review_batch) <= {"1", "2"}
+    assert set(t[t.n_ris > 1].review_batch) <= {"1", "2"}
+    note = td.build_note(t, built["fields"], built["run"], "")
+    assert "unbatched" not in note and "| eLTER (via DEIMS-SDR) |" in note and "| DEIMS |" not in note
+    assert "DEIMS" not in " ".join(w for w in note.split() if w.startswith("|DEIMS"))
+
+
 def test_review_order_is_batch_one_first(built):
     p = built["pairs"]
     rank = p.review_batch.map(td.BATCH_RANK)
@@ -303,6 +312,13 @@ def test_concept_map_refuses_a_file_without_match_basis(tmp_path):
     pd.DataFrame([["ICOS", "x", "g"]], columns=["ri", "canonical_concept", "concept_group"]).to_csv(p, index=False)
     with pytest.raises(SystemExit):
         te.load_concept_map(p)
+
+
+def test_table_e_notes_label_the_ri_as_elter_but_keep_the_key():
+    assert te.ri_label("DEIMS") == "eLTER (via DEIMS-SDR)" and te.ri_label("ICOS") == "ICOS"
+    cov = te.row_coverage(pd.DataFrame([{"canonical_concept": "x", "ri": "DEIMS", "status": "populated",
+                                         "in_scope": True}]))
+    assert list(cov.ri[:1]) == ["DEIMS"]                                # CSV key unchanged
 
 
 def test_default_table_e_grouping_is_unchanged_without_a_map():

@@ -53,6 +53,14 @@ OUT_NOTE = ROOT / "outputs" / "table_e_note.md"
 OUT_RUN = ROOT / "outputs" / "table_e_run.json"
 
 RIS = ("DEIMS", "ICOS", "ACTRIS")
+# human-facing name of an RI; the internal key (CSV values, column names) stays DEIMS. eLTER is the research
+# infrastructure, DEIMS-SDR is the multi-network registry that serves its site records.
+RI_LABEL = {"DEIMS": "eLTER (via DEIMS-SDR)"}
+
+
+def ri_label(ri: str) -> str:
+    return RI_LABEL.get(ri, ri)
+
 STATUSES = ("populated", "empty_in_source", "not_offered", "excluded_by_rule")
 FETCH_DATE = "2026-12-07"
 
@@ -208,7 +216,7 @@ def build_note(cov_df: pd.DataFrame, concepts: pd.DataFrame, summary: dict[str, 
     L.append("| RI | rows | rows with in_scope true | populated | empty_in_source | not_offered | excluded_by_rule | populated / rows | populated / in-scope rows |")
     L.append("|---|---|---|---|---|---|---|---|---|")
     for r in cov_df.itertuples():
-        L.append(f"| {r.ri} | {r.rows_own} | {r.rows_in_scope} | {r.populated} | {r.empty_in_source} | "
+        L.append(f"| {ri_label(r.ri)} | {r.rows_own} | {r.rows_in_scope} | {r.populated} | {r.empty_in_source} | "
                  f"{r.not_offered} | {r.excluded_by_rule} | {r.coverage_of_own_rows:.1%} | {r.coverage_of_in_scope_rows:.1%} |")
     L.append("")
     if (cov_df.rows_own == cov_df.rows_in_scope).all():
@@ -222,7 +230,7 @@ def build_note(cov_df: pd.DataFrame, concepts: pd.DataFrame, summary: dict[str, 
     for r in fsum.itertuples():
         total = run["records_in_fetch"].get(r.ri)
         med = "not computed" if pd.isna(r.median_fill_rate) else f"{r.median_fill_rate:.1%}"
-        L.append(f"| {r.ri} | {total if total is not None else 'not computed'} | {r.populated_rows_with_fill_rate} | "
+        L.append(f"| {ri_label(r.ri)} | {total if total is not None else 'not computed'} | {r.populated_rows_with_fill_rate} | "
                  f"{med} | {r.rows_fill_rate_1} | {r.rows_fill_rate_below_0_5} |")
     L.append("")
     for item in run["not_computed"]:
@@ -230,10 +238,10 @@ def build_note(cov_df: pd.DataFrame, concepts: pd.DataFrame, summary: dict[str, 
     L.append("")
     L.append("## Caveats\n")
     L.append(f"- Single fetch dated {FETCH_DATE}; ICOS 541 stations, ACTRIS 1,524 facilities (committed counts in `outputs/widened_fetch_run.json`).")
-    L.append("- Different populations: DEIMS fill rates cover the 20 Finnish sites only, while ICOS (541 stations) and ACTRIS (1,524 facilities) cover the full widened fetch. Do not quote their medians side by side.")
+    L.append("- Different populations: eLTER (via DEIMS-SDR) fill rates cover the 20 Finnish sites only, while ICOS (541 stations) and ACTRIS (1,524 facilities) cover the full widened fetch. Do not quote their medians side by side.")
     L.append("- Coverage means a path is present with a non-empty value (`None`, empty string and null do not count), not that the content is correct.")
-    L.append("- DEIMS has a richer detail endpoint, so raw row counts compare API verbosity, not metadata quality.")
-    L.append("- DEIMS `excluded_by_rule` rows are present in the source but withheld by the prose/contact/geometry rule; they are not counted as populated, so DEIMS coverage is a lower bound on what the source offers.")
+    L.append("- DEIMS-SDR has a richer detail endpoint, so raw row counts compare API verbosity, not metadata quality.")
+    L.append("- eLTER (via DEIMS-SDR) `excluded_by_rule` rows are present in the source but withheld by the prose/contact/geometry rule; they are not counted as populated, so eLTER (via DEIMS-SDR) coverage is a lower bound on what the source offers.")
     L.append("- ICOS and ACTRIS fill rates use the record counts of the widened fetch; for a concept that matches several paths (for example ACTRIS `extra_metadata`) the best-covered path is used.")
     L.append(f"- ICOS: {run['icos_paths_outside_table_a']} further raw paths of the widened fetch are outside the 117-row Table A and are not scored here.")
     L.append("- Contact fields are counted by presence only; no value appears in any Table E output.")
@@ -294,7 +302,7 @@ def _md_fill_table(fsum: pd.DataFrame, counts: dict[str, int | None]) -> list[st
     for r in fsum.itertuples():
         tot = counts[r.ri]
         med = "not computed" if pd.isna(r.median_fill_rate) else f"{r.median_fill_rate:.1%}"
-        rows.append(f"| {r.ri} | {tot if tot is not None else 'not computed'} | {r.populated_rows_with_fill_rate} | "
+        rows.append(f"| {ri_label(r.ri)} | {tot if tot is not None else 'not computed'} | {r.populated_rows_with_fill_rate} | "
                     f"{med} | {r.rows_fill_rate_1} | {r.rows_fill_rate_below_0_5} |")
     return rows
 
@@ -303,7 +311,7 @@ def build_finland_note(f_fi: pd.DataFrame, f_un: pd.DataFrame, stats: dict[str, 
     b0, b1, b2, b3 = FINLAND_BOX
     ic, ac = stats["ICOS"], stats["ACTRIS"]
     L = [f"# Table E (Finland-only): record fill rates (single fetch dated {FETCH_DATE})\n",
-         "Headline rule: `country == 'FI'` for ICOS and ACTRIS, and the 20 Finnish sites for DEIMS.\n"]
+         "Headline rule: `country == 'FI'` for ICOS and ACTRIS, and the 20 Finnish sites for eLTER (via DEIMS-SDR).\n"]
     L.append("## Box-only country breakdown\n")
     L.append(f"Bounding box: `lat` [{b0}, {b1}], `lon` [{b2}, {b3}]. All box-only records (`in_box` and `country != 'FI'`) are foreign:\n")
     L.append(f"- ICOS box-only (12): {ic['box_only_by_country']}, IDs: {', '.join(ic['box_only_ids'])}")
@@ -356,8 +364,8 @@ def main(argv: list[str] | None = None) -> int:
         deims_counts = deims_fill_counts(table_a, records)
         anomalies = [c for c, n in deims_counts.items() if n == 0]
     else:
-        not_computed.append("DEIMS fill rates: `data/raw/deims_detail/*.json` (git-ignored raw cache) is absent in this "
-                            "checkout; run the script where it exists to fill the DEIMS cells.")
+        not_computed.append("eLTER (via DEIMS-SDR) fill rates: `data/raw/deims_detail/*.json` (git-ignored raw cache) is absent in this "
+                            "checkout; run the script where it exists to fill the eLTER (via DEIMS-SDR) cells.")
 
     if args.finland_only:
         return run_finland_only(table_a, deims_counts, deims_total)

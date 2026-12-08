@@ -63,9 +63,8 @@
     },
     "rows_single_ri": 88,
     "review_rows_by_batch": {
-      "1": 11,
-      "2": 0,
-      "unbatched": 3
+      "1": 14,
+      "2": 0
     },
     "review_pairs": 23,
     "deims_populated_zero_fill": 6
