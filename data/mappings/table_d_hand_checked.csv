@@ -1,32 +1,28 @@
 ri_a,field_a,ri_b,field_b,decision,evidence,checked_by,checked_at
-ICOS,description,ACTRIS,description,yes,Narrative site/facility description,ozkanali,2026-12-08
-ICOS,identifier,ACTRIS,identifier,yes,Primary short station/facility code,ozkanali,2026-12-08
-ICOS,countryCode,ACTRIS,country_code,yes,ISO alpha-2 country code,ozkanali,2026-12-08
-DEIMS,general.status.uri,ACTRIS,uri,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
-ICOS,title,ACTRIS,name,yes,Primary full station/facility name,ozkanali,2026-12-08
-DEIMS,geographic.country,ACTRIS,location,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
-DEIMS,geographic.country,ICOS,countryCode,yes,Country of site/station,ozkanali,2026-12-08
-ICOS,spatial,ACTRIS,surroundings,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
-DEIMS,general.shortName,ACTRIS,name,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
-DEIMS,general.landUse[0].label,ACTRIS,identifier,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
-DEIMS,general.landUse[0].label,ICOS,identifier,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
-DEIMS,infrastructure.collection[0].label,ICOS,rdf-schema#label,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
-DEIMS,general.siteName,ICOS,title,yes,Primary full site/station name,ozkanali,2026-12-08
-DEIMS,general.siteType,ACTRIS,facility_type,yes,Observation site/facility type,ozkanali,2026-12-08
-DEIMS,infrastructure.operation.siteVisitInterval,ACTRIS,actris_national_facility,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
-DEIMS,infrastructure.operation.siteVisitInterval,ICOS,hasAssociatedNetwork,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
-ICOS,operatesOn,ACTRIS,operational_since,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
-DEIMS,geographic.boundaries,ACTRIS,surroundings,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
-DEIMS,infrastructure.operation.notes,ICOS,hasResponsibleOrganization,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
-DEIMS,general.status.label,ICOS,hasLabelingDate,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
-DEIMS,general.yearClosed,ACTRIS,operational_since,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
-ICOS,22-rdf-syntax-ns#type,ACTRIS,facility_type,yes,Observation station/facility type,ozkanali,2026-12-08
-DEIMS,projectRelated.lter.lterSiteClassification,ICOS,hasStationClass,yes,RI network classification tier,ozkanali,2026-12-08
-DEIMS,general.abstract,ACTRIS,description,yes,Narrative site/facility description,ozkanali,2026-12-08
-DEIMS,general.abstract,ICOS,description,yes,Narrative site/station description,ozkanali,2026-12-08
-ICOS,hasAssociatedNetwork,ACTRIS,actris_national_facility,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
-ICOS,hasAtcId,ACTRIS,gawid_uri,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
-ICOS,rdf-schema#label,ACTRIS,extra_metadata,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
-DEIMS,general.siteType,ICOS,22-rdf-syntax-ns#type,yes,Observation site/station type,ozkanali,2026-12-08
-DEIMS,geographic.country,ACTRIS,country_code,yes,Closes 3-RI country group (name vs ISO code),ozkanali,2026-12-08
-DEIMS,general.siteName,ACTRIS,name,yes,Closes 3-RI primary full site/facility name group,ozkanali,2026-12-08
+ICOS,description,ACTRIS,description,yes,Narrative site/facility description text (ACTRIS empty_in_source),ozkanali,2026-12-08
+ICOS,identifier,ACTRIS,identifier,yes,Short station/facility identifier code (dcterms:identifier on 15/25 FI ICOS),ozkanali,2026-12-08
+ICOS,countryCode,ACTRIS,country_code,yes,"ISO 3166-1 alpha-2 country code (e.g. FI, SE)",ozkanali,2026-12-08
+DEIMS,general.status.uri,ACTRIS,uri,no,DEIMS status.uri is status vocabulary URI (elter_cl/10772); ACTRIS uri is facility URL,ozkanali,2026-12-08
+ICOS,title,ACTRIS,name,yes,Primary human-readable station/facility name (dcterms:title on 15/25 FI ICOS),ozkanali,2026-12-08
+DEIMS,geographic.country,ACTRIS,location,no,DEIMS geographic.country is country name list; ACTRIS location is GeoJSON Point,ozkanali,2026-12-08
+DEIMS,geographic.country,ICOS,countryCode,yes,Country of site/station (country name list vs ISO alpha-2 code),ozkanali,2026-12-08
+ICOS,spatial,ACTRIS,surroundings,no,ICOS dcterms:spatial is blank-node geometry URI; ACTRIS surroundings is empty_in_source,ozkanali,2026-12-08
+DEIMS,general.shortName,ACTRIS,name,no,DEIMS shortName is abbreviated alias (Seili LTER); ACTRIS name is full facility name,ozkanali,2026-12-08
+DEIMS,general.landUse[0].label,ACTRIS,identifier,no,DEIMS landUse.label is HILUCS land-use category; ACTRIS identifier is facility code,ozkanali,2026-12-08
+DEIMS,general.landUse[0].label,ICOS,identifier,no,DEIMS landUse.label is HILUCS land-use category; ICOS identifier is station code,ozkanali,2026-12-08
+DEIMS,infrastructure.collection[0].label,ICOS,rdf-schema#label,no,DEIMS collection.label is equipment tag list; ICOS rdfs:label is short station code,ozkanali,2026-12-08
+DEIMS,general.siteName,ICOS,title,yes,Primary human-readable full site/station name (dcterms:title on 15/25 FI ICOS),ozkanali,2026-12-08
+DEIMS,infrastructure.operation.siteVisitInterval,ACTRIS,actris_national_facility,no,DEIMS siteVisitInterval is integer months (12); ACTRIS actris_national_facility is NF status,ozkanali,2026-12-08
+DEIMS,infrastructure.operation.siteVisitInterval,ICOS,hasAssociatedNetwork,no,DEIMS siteVisitInterval is integer months; ICOS hasAssociatedNetwork is network URI,ozkanali,2026-12-08
+ICOS,operatesOn,ACTRIS,operational_since,no,ICOS operatesOn is host site URI; ACTRIS operational_since is start date (empty_in_source),ozkanali,2026-12-08
+DEIMS,geographic.boundaries,ACTRIS,surroundings,no,DEIMS boundaries is WKT polygon (excluded_by_rule); ACTRIS surroundings is text,ozkanali,2026-12-08
+DEIMS,infrastructure.operation.notes,ICOS,hasResponsibleOrganization,no,DEIMS operation.notes is text note (excluded_by_rule); ICOS field is organization URI,ozkanali,2026-12-08
+DEIMS,general.status.label,ICOS,hasLabelingDate,no,DEIMS status.label is status text (Operational); ICOS hasLabelingDate is ISO date,ozkanali,2026-12-08
+DEIMS,general.yearClosed,ACTRIS,operational_since,no,DEIMS yearClosed is closure year; ACTRIS operational_since is start date,ozkanali,2026-12-08
+DEIMS,general.abstract,ACTRIS,description,yes,Narrative site/facility description (DEIMS abstract excluded_by_rule; ACTRIS empty_in_source),ozkanali,2026-12-08
+DEIMS,general.abstract,ICOS,description,yes,Narrative site/station description (DEIMS abstract excluded_by_rule; ICOS dcterms:description),ozkanali,2026-12-08
+ICOS,hasAssociatedNetwork,ACTRIS,actris_national_facility,no,ICOS hasAssociatedNetwork is network URI list; ACTRIS field is NF designation string,ozkanali,2026-12-08
+ICOS,hasAtcId,ACTRIS,gawid_uri,no,ICOS hasAtcId is internal ATC integer ID; ACTRIS gawid_uri is WMO GAW station code,ozkanali,2026-12-08
+ICOS,rdf-schema#label,ACTRIS,extra_metadata,no,ICOS rdfs:label is short station code; ACTRIS extra_metadata is nested EBAS dict,ozkanali,2026-12-08
+DEIMS,geographic.country,ACTRIS,country_code,yes,Added to close 3-RI country group (DEIMS country name list vs ACTRIS ISO alpha-2 code),ozkanali,2026-12-08
+DEIMS,general.siteName,ACTRIS,name,yes,Added to close 3-RI full site/facility name group (DEIMS siteName vs ACTRIS name),ozkanali,2026-12-08

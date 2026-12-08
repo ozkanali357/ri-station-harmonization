@@ -8,7 +8,7 @@
     "outputs/widened_fetch_table_a_rows.csv": "e32acb422aac2ed14ed590ff3b14fa6f57672a51002fb36fe1fa4a446be5b0b1",
     "outputs/table_e_fill_rates.csv": "1a28738a9e3cd480805722530acb486c5bebbc5403ee44c482a6c01f871f7bc8",
     "outputs/table_d_similarity.csv": "618975f097dda375d9f2aff625a3e10443795915ba600aab8a3d7f3f13b2767d",
-    "data/mappings/table_d_hand_checked.csv": "9ce61f8c1a332a29715cfb5daa81e8d8c42e80e431c1b033bf76dddfacda0405"
+    "data/mappings/table_d_hand_checked.csv": "afe95d2bac1eac248255013435b2dcbca7e3f4554dc56362f6de263abb82ca61"
   },
   "similarity": {
     "source": "outputs/table_d_similarity.csv",
@@ -23,7 +23,7 @@
     "fields_without_scores_list": [],
     "next_step": "Similarity covers every eligible field."
   },
-  "hand_checked_rows": 31,
+  "hand_checked_rows": 27,
   "counts": {
     "per_ri": {
       "DEIMS": {
@@ -56,12 +56,12 @@
     "concept_rows": 130,
     "rows_by_basis": {
       "exact_name": 0,
-      "proposed_by_similarity": 0,
-      "hand_checked": 6
+      "proposed_by_similarity": 2,
+      "hand_checked": 4
     },
     "rows_single_ri": 124,
     "review_rows_by_batch": {
-      "1": 0,
+      "1": 2,
       "2": 0
     },
     "review_pairs": 31,

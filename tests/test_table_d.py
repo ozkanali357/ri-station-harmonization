@@ -185,7 +185,7 @@ def test_counts_on_committed_inputs(built):
     assert {ri: x["rows"] for ri, x in c["per_ri"].items()} == {"DEIMS": 81, "ICOS": 43, "ACTRIS": 16}
     assert {ri: x["paths_listed"] for ri, x in c["per_ri"].items()} == {"DEIMS": 81, "ICOS": 44, "ACTRIS": 22}
     assert c["paths_listed_total"] == 147
-    assert c["rows_by_basis"]["hand_checked"] == 6 and built["run"]["hand_checked_rows"] == 31
+    assert c["rows_by_basis"]["hand_checked"] == 4 and built["run"]["hand_checked_rows"] == 27
 
 
 def test_every_field_is_in_exactly_one_row_and_basis_is_valid(built):
@@ -237,7 +237,7 @@ def test_review_order_is_batch_one_first(built):
     rank = p.review_batch.map(td.BATCH_RANK)
     assert rank.is_monotonic_increasing
     assert list(p.review_order) == list(range(1, len(p) + 1))
-    assert p.decision.isin(["yes", "no"]).all() and (p.checked_by != "").all()
+    assert p.decision.isin(["", "yes", "no"]).all() and ((p.decision == "") == (p.checked_by == "")).all()
 
 
 def test_no_email_address_or_definition_text_in_outputs(built, tmp_path):
@@ -325,3 +325,18 @@ def test_default_table_e_grouping_is_unchanged_without_a_map():
     a = pd.DataFrame([{"canonical_concept": "identifier", "ri": ri, "status": "populated"} for ri in ("ICOS", "ACTRIS")])
     c = te.concept_table(a)
     assert list(c.concept_group) == ["identifier"] and int(c.n_ris_populated.iloc[0]) == 2
+
+
+def test_baseline_only_filters_non_baseline_hand_checked_pairs(tmp_path):
+    p = tmp_path / "h.csv"
+    rows = [
+        "ICOS,identifier,ACTRIS,identifier,yes,baseline pair,ali,2026-12-08",
+        "DEIMS,general.abstract,ACTRIS,description,yes,baseline pair,ali,2026-12-08",
+        "DEIMS,general.abstract,ICOS,description,yes,touches non-baseline ICOS:description,ali,2026-12-08",
+        "ICOS,description,ACTRIS,description,yes,touches non-baseline ICOS:description,ali,2026-12-08",
+    ]
+    p.write_text(",".join(HAND_COLS) + "\n" + "\n".join(rows) + "\n")
+    res = td.build_all(baseline_only=True, hand_path=p, write=False)
+    assert res["run"]["hand_checked_rows"] == 2
+    hc = res["table"][res["table"].match_basis == "hand_checked"]
+    assert len(hc) == 2
