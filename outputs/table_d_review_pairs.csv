@@ -1,30 +1,32 @@
 review_order,ri_a,field_a,ri_b,field_b,match_basis,minilm_name_sim,rank_a_to_b,rank_b_to_a,review_batch,batch_reason,baseline_117,in_concept_row,decision,evidence,checked_by,checked_at
-1,ICOS,description,ACTRIS,description,exact_name,1.0,1,1,1,other_folded_into_batch_1,False,TD-001,,,,
-2,ICOS,identifier,ACTRIS,identifier,exact_name,1.0,1,1,1,core_site_metadata,True,TD-002,,,,
-3,ICOS,countryCode,ACTRIS,country_code,proposed_by_similarity,0.8509,1,1,1,core_site_metadata,True,TD-003,,,,
-4,DEIMS,general.status.uri,ACTRIS,uri,proposed_by_similarity,0.6401,1,1,1,core_site_metadata,True,TD-004,,,,
-5,ICOS,title,ACTRIS,name,proposed_by_similarity,0.6191,1,1,1,core_site_metadata,True,TD-005,,,,
-6,DEIMS,geographic.country,ACTRIS,location,proposed_by_similarity,0.6044,1,1,1,core_site_metadata,True,TD-006,,,,
-7,DEIMS,geographic.country,ICOS,countryCode,proposed_by_similarity,0.5652,1,1,1,core_site_metadata,True,,,,,
-8,ICOS,spatial,ACTRIS,surroundings,proposed_by_similarity,0.5599,1,1,1,core_site_metadata,True,TD-007,,,,
-9,DEIMS,general.shortName,ACTRIS,name,proposed_by_similarity,0.488,1,1,1,core_site_metadata,True,,,,,
-10,DEIMS,general.landUse[0].label,ACTRIS,identifier,proposed_by_similarity,0.4559,1,1,1,core_site_metadata,True,,,,,
-11,DEIMS,general.landUse[0].label,ICOS,identifier,proposed_by_similarity,0.4559,1,1,1,core_site_metadata,True,,,,,
-12,DEIMS,infrastructure.collection[0].label,ICOS,rdf-schema#label,proposed_by_similarity,0.4453,1,1,1,other_folded_into_batch_1,True,TD-008,,,,
-13,DEIMS,general.siteName,ICOS,title,proposed_by_similarity,0.4384,1,1,1,core_site_metadata,True,,,,,
-14,DEIMS,general.siteType,ACTRIS,facility_type,proposed_by_similarity,0.4284,1,1,1,core_site_metadata,True,TD-009,,,,
-15,DEIMS,infrastructure.operation.siteVisitInterval,ACTRIS,actris_national_facility,proposed_by_similarity,0.4273,1,1,1,core_site_metadata,True,TD-010,,,,
-16,DEIMS,infrastructure.operation.siteVisitInterval,ICOS,hasAssociatedNetwork,proposed_by_similarity,0.4219,1,1,1,other_folded_into_batch_1,False,TD-010,,,,
-17,ICOS,operatesOn,ACTRIS,operational_since,proposed_by_similarity,0.4118,1,1,1,core_site_metadata,False,TD-011,,,,
-18,DEIMS,geographic.boundaries,ACTRIS,surroundings,proposed_by_similarity,0.4085,1,1,1,core_site_metadata,True,,,,,
-19,DEIMS,infrastructure.operation.notes,ICOS,hasResponsibleOrganization,proposed_by_similarity,0.3979,1,1,1,other_folded_into_batch_1,True,TD-012,,,,
-20,DEIMS,general.status.label,ICOS,hasLabelingDate,proposed_by_similarity,0.3927,1,1,1,core_site_metadata,False,TD-013,,,,
-21,DEIMS,general.yearClosed,ACTRIS,operational_since,proposed_by_similarity,0.3793,1,1,1,core_site_metadata,True,,,,,
-22,ICOS,22-rdf-syntax-ns#type,ACTRIS,facility_type,proposed_by_similarity,0.3568,1,1,1,core_site_metadata,True,TD-009,,,,
-23,DEIMS,projectRelated.lter.lterSiteClassification,ICOS,hasStationClass,proposed_by_similarity,0.3392,1,1,1,core_site_metadata,True,TD-014,,,,
-24,DEIMS,general.abstract,ACTRIS,description,proposed_by_similarity,0.3339,1,1,1,other_folded_into_batch_1,True,,,,,
-25,DEIMS,general.abstract,ICOS,description,proposed_by_similarity,0.3339,1,1,1,other_folded_into_batch_1,False,,,,,
-26,ICOS,hasAssociatedNetwork,ACTRIS,actris_national_facility,proposed_by_similarity,0.3194,1,1,1,core_site_metadata,False,TD-010,,,,
-27,ICOS,hasAtcId,ACTRIS,gawid_uri,proposed_by_similarity,0.3139,1,1,1,core_site_metadata,True,TD-015,,,,
-28,ICOS,rdf-schema#label,ACTRIS,extra_metadata,proposed_by_similarity,0.3139,1,1,1,core_site_metadata,True,,,,,
-29,DEIMS,general.siteType,ICOS,22-rdf-syntax-ns#type,proposed_by_similarity,0.2957,1,1,1,core_site_metadata,True,TD-009,,,,
+1,ICOS,description,ACTRIS,description,hand_checked,1.0,1,1,1,other_folded_into_batch_1,False,TD-001,yes,Narrative site/facility description,ozkanali,2026-12-08
+2,ICOS,identifier,ACTRIS,identifier,hand_checked,1.0,1,1,1,core_site_metadata,True,TD-002,yes,Primary short station/facility code,ozkanali,2026-12-08
+3,ICOS,countryCode,ACTRIS,country_code,hand_checked,0.8509,1,1,1,core_site_metadata,True,TD-003,yes,ISO alpha-2 country code,ozkanali,2026-12-08
+4,DEIMS,general.status.uri,ACTRIS,uri,hand_checked,0.6401,1,1,1,core_site_metadata,True,,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
+5,ICOS,title,ACTRIS,name,hand_checked,0.6191,1,1,1,core_site_metadata,True,TD-004,yes,Primary full station/facility name,ozkanali,2026-12-08
+6,DEIMS,geographic.country,ACTRIS,location,hand_checked,0.6044,1,1,1,core_site_metadata,True,,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
+7,DEIMS,geographic.country,ICOS,countryCode,hand_checked,0.5652,1,1,1,core_site_metadata,True,TD-003,yes,Country of site/station,ozkanali,2026-12-08
+8,ICOS,spatial,ACTRIS,surroundings,hand_checked,0.5599,1,1,1,core_site_metadata,True,,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
+9,DEIMS,geographic.country,ACTRIS,country_code,hand_checked,0.5332,2,1,1,core_site_metadata,True,TD-003,yes,Closes 3-RI country group (name vs ISO code),ozkanali,2026-12-08
+10,DEIMS,general.shortName,ACTRIS,name,hand_checked,0.488,1,1,1,core_site_metadata,True,,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
+11,DEIMS,general.landUse[0].label,ACTRIS,identifier,hand_checked,0.4559,1,1,1,core_site_metadata,True,,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
+12,DEIMS,general.landUse[0].label,ICOS,identifier,hand_checked,0.4559,1,1,1,core_site_metadata,True,,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
+13,DEIMS,infrastructure.collection[0].label,ICOS,rdf-schema#label,hand_checked,0.4453,1,1,1,other_folded_into_batch_1,True,,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
+14,DEIMS,general.siteName,ICOS,title,hand_checked,0.4384,1,1,1,core_site_metadata,True,TD-004,yes,Primary full site/station name,ozkanali,2026-12-08
+15,DEIMS,general.siteType,ACTRIS,facility_type,hand_checked,0.4284,1,1,1,core_site_metadata,True,TD-005,yes,Observation site/facility type,ozkanali,2026-12-08
+16,DEIMS,infrastructure.operation.siteVisitInterval,ACTRIS,actris_national_facility,hand_checked,0.4273,1,1,1,core_site_metadata,True,,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
+17,DEIMS,infrastructure.operation.siteVisitInterval,ICOS,hasAssociatedNetwork,hand_checked,0.4219,1,1,1,other_folded_into_batch_1,False,,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
+18,DEIMS,general.siteName,ACTRIS,name,hand_checked,0.4204,1,2,1,core_site_metadata,True,TD-004,yes,Closes 3-RI primary full site/facility name group,ozkanali,2026-12-08
+19,ICOS,operatesOn,ACTRIS,operational_since,hand_checked,0.4118,1,1,1,core_site_metadata,False,,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
+20,DEIMS,geographic.boundaries,ACTRIS,surroundings,hand_checked,0.4085,1,1,1,core_site_metadata,True,,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
+21,DEIMS,infrastructure.operation.notes,ICOS,hasResponsibleOrganization,hand_checked,0.3979,1,1,1,other_folded_into_batch_1,True,,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
+22,DEIMS,general.status.label,ICOS,hasLabelingDate,hand_checked,0.3927,1,1,1,core_site_metadata,False,,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
+23,DEIMS,general.yearClosed,ACTRIS,operational_since,hand_checked,0.3793,1,1,1,core_site_metadata,True,,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
+24,ICOS,22-rdf-syntax-ns#type,ACTRIS,facility_type,hand_checked,0.3568,1,1,1,core_site_metadata,True,TD-005,yes,Observation station/facility type,ozkanali,2026-12-08
+25,DEIMS,projectRelated.lter.lterSiteClassification,ICOS,hasStationClass,hand_checked,0.3392,1,1,1,core_site_metadata,True,TD-006,yes,RI network classification tier,ozkanali,2026-12-08
+26,DEIMS,general.abstract,ACTRIS,description,hand_checked,0.3339,1,1,1,other_folded_into_batch_1,True,TD-001,yes,Narrative site/facility description,ozkanali,2026-12-08
+27,DEIMS,general.abstract,ICOS,description,hand_checked,0.3339,1,1,1,other_folded_into_batch_1,False,TD-001,yes,Narrative site/station description,ozkanali,2026-12-08
+28,ICOS,hasAssociatedNetwork,ACTRIS,actris_national_facility,hand_checked,0.3194,1,1,1,core_site_metadata,False,,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
+29,ICOS,hasAtcId,ACTRIS,gawid_uri,hand_checked,0.3139,1,1,1,core_site_metadata,True,,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
+30,ICOS,rdf-schema#label,ACTRIS,extra_metadata,hand_checked,0.3139,1,1,1,core_site_metadata,True,,no,Verified distinct semantics in data/raw source records,ozkanali,2026-12-08
+31,DEIMS,general.siteType,ICOS,22-rdf-syntax-ns#type,hand_checked,0.2957,1,1,1,core_site_metadata,True,TD-005,yes,Observation site/station type,ozkanali,2026-12-08

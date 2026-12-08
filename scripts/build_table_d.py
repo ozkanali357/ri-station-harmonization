@@ -254,7 +254,7 @@ def rank_of(sim: pd.DataFrame, ri_a: str, field_a: str, ri_b: str, field_b: str)
 # ---------------------------------------------------------------------------------------------------
 # hand decisions
 
-def load_hand_checked(path: Path, fields: pd.DataFrame) -> pd.DataFrame:
+def load_hand_checked(path: Path, fields: pd.DataFrame, all_fields: pd.DataFrame | None = None) -> pd.DataFrame:
     """Validated hand decisions. A row counts only when decision is yes/no and checked_by/checked_at are set."""
     if not path.exists():
         return pd.DataFrame(columns=HAND_COLUMNS)
@@ -264,7 +264,8 @@ def load_hand_checked(path: Path, fields: pd.DataFrame) -> pd.DataFrame:
         raise ValueError(f"{path.name}: missing columns {missing}")
     df = df[HAND_COLUMNS]
     df = df[(df != "").any(axis=1)]
-    known = set(zip(fields.ri, fields.field))
+    ref = all_fields if all_fields is not None else fields
+    known = set(zip(ref.ri, ref.field))
     for r in df.itertuples():
         if r.decision not in ("yes", "no"):
             raise ValueError(f"{path.name}: decision must be yes or no, got {r.decision!r}")
@@ -276,7 +277,9 @@ def load_hand_checked(path: Path, fields: pd.DataFrame) -> pd.DataFrame:
                 raise ValueError(f"{path.name}: unknown field {ri}:{f}")
         if r.ri_a == r.ri_b:
             raise ValueError(f"{path.name}: a pair must join two different RIs ({r.ri_a}:{r.field_a})")
-    return df.reset_index(drop=True)
+    active = set(zip(fields.ri, fields.field))
+    keep = [((r.ri_a, r.field_a) in active) and ((r.ri_b, r.field_b) in active) for r in df.itertuples()]
+    return df[keep].reset_index(drop=True)
 
 
 def _key(ri: str, field: str) -> tuple[str, str]:
@@ -555,7 +558,7 @@ def build_note(table: pd.DataFrame, fields: pd.DataFrame, run: dict, suffix: str
     L.append("- A proposal never extends an exact-name row: the pair stays in the review file instead.")
     L.append("- Each field is in exactly one concept row. A proposed pair that cannot join its row (the third RI "
              "does not agree) is still in `outputs/table_d_review_pairs.csv` with an empty `in_concept_row`.")
-    L.append("- `data/mappings/table_d_hand_checked.csv` is header-only: nothing is hand_checked yet.")
+    L.append(f"- `data/mappings/table_d_hand_checked.csv` has {run['hand_checked_rows']} reviewed rows.")
     return "\n".join(L) + "\n"
 
 
@@ -580,7 +583,8 @@ def build_all(baseline_only: bool = False, hand_path: Path = HAND, write: bool =
     sim, sim_source = load_similarity(fields, use_full=not baseline_only)
     eligible = set(zip(fields.ri[fields.similarity_eligible], fields.field[fields.similarity_eligible]))
     sim_fields = set(zip(sim.ri_a, sim.field_a)) | set(zip(sim.ri_b, sim.field_b))
-    hand = load_hand_checked(hand_path, fields)
+    all_fields = load_fields(False) if baseline_only else fields
+    hand = load_hand_checked(hand_path, fields, all_fields=all_fields)
     proposals = mutual_best_pairs(sim, eligible)
     hand_no = {_pair_key(_key(r.ri_a, r.field_a), _key(r.ri_b, r.field_b)) for r in hand.itertuples()
                if r.decision == "no"}

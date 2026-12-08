@@ -185,7 +185,7 @@ def test_counts_on_committed_inputs(built):
     assert {ri: x["rows"] for ri, x in c["per_ri"].items()} == {"DEIMS": 81, "ICOS": 43, "ACTRIS": 16}
     assert {ri: x["paths_listed"] for ri, x in c["per_ri"].items()} == {"DEIMS": 81, "ICOS": 44, "ACTRIS": 22}
     assert c["paths_listed_total"] == 147
-    assert c["rows_by_basis"]["hand_checked"] == 0                 # nothing starts as hand_checked
+    assert c["rows_by_basis"]["hand_checked"] == 6 and built["run"]["hand_checked_rows"] == 31
 
 
 def test_every_field_is_in_exactly_one_row_and_basis_is_valid(built):
@@ -226,7 +226,7 @@ def test_excluded_by_rule_rows_have_no_fill_rate(built):
 def test_no_row_or_pair_is_unbatched_and_note_uses_the_elter_label(built):
     p, t = built["pairs"], built["table"]
     assert set(p.review_batch) <= {"1", "2"}
-    assert set(t[t.n_ris > 1].review_batch) <= {"1", "2"}
+    assert set(t[(t.n_ris > 1) & (t.match_basis != "hand_checked")].review_batch) <= {"1", "2"}
     note = td.build_note(t, built["fields"], built["run"], "")
     assert "unbatched" not in note and "| eLTER (via DEIMS-SDR) |" in note and "| DEIMS |" not in note
     assert "DEIMS" not in " ".join(w for w in note.split() if w.startswith("|DEIMS"))
@@ -237,7 +237,7 @@ def test_review_order_is_batch_one_first(built):
     rank = p.review_batch.map(td.BATCH_RANK)
     assert rank.is_monotonic_increasing
     assert list(p.review_order) == list(range(1, len(p) + 1))
-    assert (p.decision == "").all() and (p.checked_by == "").all()
+    assert p.decision.isin(["yes", "no"]).all() and (p.checked_by != "").all()
 
 
 def test_no_email_address_or_definition_text_in_outputs(built, tmp_path):
