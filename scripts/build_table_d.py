@@ -39,6 +39,15 @@ Only field names, paths, statuses and counts are written: no field value, no def
 data. Fields whose path is a contact field are listed as ``excluded_by_rule`` and never enter similarity.
 
     python scripts/build_table_d.py [--baseline-only]
+    python scripts/build_table_d.py --name-splits                          # writes the split-name scan file
+    python scripts/build_table_d.py --similarity-variant name_split        # needs outputs/table_d_similarity_name_split.csv
+
+``--similarity-variant name_split`` is a second, clearly separate text variant: the field name is split into
+words (``hasMeanAnnualTemp`` -> ``has mean annual temp``) before MiniLM embeds it, see ``split_field_name``.
+It reads ``outputs/table_d_similarity_name_split.csv`` (written locally by
+``scripts/table_d_similarity.py --variant name_split``), writes only files with the suffix ``_name_split``,
+never touches the outputs of the plain-name run, and leaves every decision in the hand-checked file as it is:
+a decided pair stays decided and the pairs file marks each other proposal ``new`` or ``also_in_name_run``.
 """
 from __future__ import annotations
 
@@ -62,6 +71,10 @@ WIDENED_PATHS = OUT / "widened_fetch_paths.csv"
 WIDENED_ROWS = OUT / "widened_fetch_table_a_rows.csv"
 TABLE_E_FILL = OUT / "table_e_fill_rates.csv"
 SIM_FULL = OUT / "table_d_similarity.csv"
+SIM_NAME_SPLIT = OUT / "table_d_similarity_name_split.csv"
+NAME_SPLITS = OUT / "table_d_field_name_splits.csv"
+PAIRS_NAME_RUN = OUT / "table_d_review_pairs.csv"   # the plain-name run, kept unchanged by the variants
+VARIANTS = ("name", "name_split")
 SIM_COMMITTED = {("DEIMS", "ICOS"): OUT / "field_similarity_deims_icos.csv",
                  ("DEIMS", "ACTRIS"): OUT / "field_similarity_deims_actris.csv",
                  ("ICOS", "ACTRIS"): OUT / "field_similarity_icos_actris.csv"}
@@ -126,6 +139,34 @@ def batch_of_classes(classes) -> tuple[str, str]:
     if "core_site_metadata" in classes:
         return "1", "core_site_metadata"
     return "1", FOLDED_REASON
+
+
+# ---------------------------------------------------------------------------------------------------
+# name splitting (the ``name_split`` text variant)
+
+_CAMEL_LOWER_UPPER = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
+_CAMEL_ACRONYM = re.compile(r"(?<=[A-Z])(?=[A-Z][a-z])")
+SPLIT_RULE = ("array markers such as [0] are dropped; a break is put at lower-to-upper case changes "
+              "(siteName -> site Name) and after an upper-case run (WMORegion -> WMO Region); every run of "
+              "characters other than letters and digits (. _ - # / [ ]) separates words; words that are only "
+              "digits are dropped (the 22 of 22-rdf-syntax-ns); everything is lower-cased; no abbreviation is "
+              "expanded and no word is added or removed otherwise")
+
+
+def split_field_name(name: str) -> str:
+    """The ``name_split`` text of a field name, e.g. ``hasMeanAnnualTemp`` -> ``has mean annual temp``."""
+    s = re.sub(r"\[\d*\]", " ", name)
+    s = _CAMEL_ACRONYM.sub(" ", _CAMEL_LOWER_UPPER.sub(" ", s))
+    words = [w.lower() for w in re.split(r"[^A-Za-z0-9]+", s) if w and not w.isdigit()]
+    return " ".join(words)
+
+
+def name_split_table(fields: pd.DataFrame) -> pd.DataFrame:
+    """One row per field: the split text and how many fields share it (for scanning by eye)."""
+    out = fields[["ri", "field", "baseline_117", "similarity_eligible"]].copy()
+    out["split_text"] = out.field.map(split_field_name)
+    out["n_fields_with_same_split_text"] = out.split_text.map(out.split_text.value_counts())
+    return out.reset_index(drop=True)
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -197,9 +238,21 @@ def _field_row(ri, field, paths, status, n_with, n_total, baseline, n_paths=None
 # ---------------------------------------------------------------------------------------------------
 # similarity and proposals
 
-def load_similarity(fields: pd.DataFrame, use_full: bool = True) -> tuple[pd.DataFrame, str]:
-    """Long table ``ri_a, field_a, ri_b, field_b, minilm_name_sim`` in RI order, plus its source label."""
-    if use_full and SIM_FULL.exists():
+def load_similarity(fields: pd.DataFrame, use_full: bool = True, variant: str = "name",
+                    sim_file: Path | None = None) -> tuple[pd.DataFrame, str]:
+    """Long table ``ri_a, field_a, ri_b, field_b, minilm_name_sim`` in RI order, plus its source label.
+
+    For ``variant="name_split"`` the file holds ``minilm_name_split_sim``; it is loaded under the internal name
+    ``minilm_name_sim`` so the proposal logic is shared, and the pairs file renames it back when written.
+    """
+    if variant == "name_split":
+        path = sim_file or SIM_NAME_SPLIT
+        if not path.exists():
+            sys.exit(f"missing {path.name}: run `python scripts/table_d_similarity.py --variant name_split` "
+                     "locally (needs huggingface.co) first")
+        sim = pd.read_csv(path, keep_default_na=False).rename(columns={"minilm_name_split_sim": "minilm_name_sim"})
+        source = rel_path(path)
+    elif use_full and SIM_FULL.exists():
         sim, source = pd.read_csv(SIM_FULL, keep_default_na=False), "outputs/table_d_similarity.csv"
     else:
         parts = []
@@ -280,6 +333,10 @@ def load_hand_checked(path: Path, fields: pd.DataFrame, all_fields: pd.DataFrame
     active = set(zip(fields.ri, fields.field))
     keep = [((r.ri_a, r.field_a) in active) and ((r.ri_b, r.field_b) in active) for r in df.itertuples()]
     return df[keep].reset_index(drop=True)
+
+
+def rel_path(p: Path) -> str:
+    return str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else p.name
 
 
 def _key(ri: str, field: str) -> tuple[str, str]:
@@ -500,7 +557,9 @@ def _sha(path: Path) -> str:
 
 def build_note(table: pd.DataFrame, fields: pd.DataFrame, run: dict, suffix: str) -> str:
     c = run["counts"]
-    L = [f"# Table D: cross-RI field comparison{' (117 baseline fields only)' if suffix else ''} "
+    title_note = {"_baseline117": " (117 baseline fields only)",
+                  "_name_split": " (name-split similarity variant)"}.get(suffix, "")
+    L = [f"# Table D: cross-RI field comparison{title_note} "
          f"(widened fetch dated {FETCH_DATE})\n",
          "Generated by `scripts/build_table_d.py`; every number below is read from the files named in "
          f"`outputs/table_d_run{suffix}.json`. Field names, paths, statuses and counts only: no field value, "
@@ -577,10 +636,15 @@ def load_fields(baseline_only: bool = False) -> pd.DataFrame:
     return build_fields(table_a, widened_paths, widened_rows, deims_fill, baseline_only)
 
 
-def build_all(baseline_only: bool = False, hand_path: Path = HAND, write: bool = True) -> dict:
+def build_all(baseline_only: bool = False, hand_path: Path = HAND, write: bool = True, variant: str = "name",
+              sim_file: Path | None = None) -> dict:
+    if variant not in VARIANTS:
+        raise ValueError(f"unknown similarity variant {variant!r}")
+    if variant != "name" and baseline_only:
+        raise ValueError("--baseline-only is the plain-name 117 reading; it cannot be combined with a variant")
     fields = load_fields(baseline_only)
     # the baseline reading uses the committed pinned run only, never the widened similarity file
-    sim, sim_source = load_similarity(fields, use_full=not baseline_only)
+    sim, sim_source = load_similarity(fields, use_full=not baseline_only, variant=variant, sim_file=sim_file)
     eligible = set(zip(fields.ri[fields.similarity_eligible], fields.field[fields.similarity_eligible]))
     sim_fields = set(zip(sim.ri_a, sim.field_a)) | set(zip(sim.ri_b, sim.field_b))
     all_fields = load_fields(False) if baseline_only else fields
@@ -609,7 +673,17 @@ def build_all(baseline_only: bool = False, hand_path: Path = HAND, write: bool =
     pairs["in_concept_row"] = [final_ids[(a, fa)] if final_ids[(a, fa)] == final_ids[(b, fb)] else ""
                                for a, fa, b, fb in zip(pairs.ri_a, pairs.field_a, pairs.ri_b, pairs.field_b)]
 
-    suffix = "_baseline117" if baseline_only else ""
+    suffix = "_baseline117" if baseline_only else "" if variant == "name" else f"_{variant}"
+    name_run_keys = None
+    if variant != "name":
+        # the plain-name run is the reference: which proposals are new, which were already there, which are decided
+        prev = pd.read_csv(PAIRS_NAME_RUN, keep_default_na=False)
+        name_run_keys = {_pair_key(_key(r.ri_a, r.field_a), _key(r.ri_b, r.field_b)) for r in prev.itertuples()}
+        pairs["status_vs_name_run"] = [
+            "decided" if b == "hand_checked" else
+            "also_in_name_run" if _pair_key(_key(a, fa), _key(c, fb)) in name_run_keys else "new"
+            for a, fa, c, fb, b in zip(pairs.ri_a, pairs.field_a, pairs.ri_b, pairs.field_b, pairs.match_basis)]
+        pairs = pairs.rename(columns={"minilm_name_sim": "minilm_name_split_sim"})
     pending = sorted(f"{ri}:{fld}" for ri, fld in pending_keys)
     per_ri = {}
     for ri in RIS:
@@ -635,18 +709,34 @@ def build_all(baseline_only: bool = False, hand_path: Path = HAND, write: bool =
         "deims_populated_zero_fill": int(((fields.ri == "DEIMS") & (fields.status == "populated")
                                           & (fields.n_with_value == 0)).sum()),
     }
-    inputs = [TABLE_A, WIDENED_PATHS, WIDENED_ROWS, TABLE_E_FILL] + \
-             ([SIM_FULL] if SIM_FULL.exists() and not baseline_only else
-              [p for p in SIM_COMMITTED.values() if p.exists()]) + ([hand_path] if hand_path.exists() else [])
-    rel = lambda p: str(p.relative_to(ROOT)) if p.is_relative_to(ROOT) else p.name  # noqa: E731
+    if variant != "name":
+        sim_inputs = [sim_file or SIM_NAME_SPLIT, PAIRS_NAME_RUN]
+    else:
+        sim_inputs = [SIM_FULL] if SIM_FULL.exists() and not baseline_only else \
+            [p for p in SIM_COMMITTED.values() if p.exists()]
+    inputs = [TABLE_A, WIDENED_PATHS, WIDENED_ROWS, TABLE_E_FILL] + sim_inputs + \
+             ([hand_path] if hand_path.exists() else [])
+    rel = rel_path
     run = {
         "script": "scripts/build_table_d.py",
         "fetch_date": FETCH_DATE,
         "mode": "baseline_117_only" if baseline_only else "baseline_117_plus_widened_icos_paths",
+        **({"similarity_variant": variant} if variant != "name" else {}),
         "inputs": {rel(p): _sha(p) for p in inputs},
         "similarity": {
             "source": sim_source,
-            "model": "sentence-transformers/all-MiniLM-L6-v2, pinned in scripts/field_model_pin.json; field names only",
+            "model": "sentence-transformers/all-MiniLM-L6-v2, pinned in scripts/field_model_pin.json; "
+                     + ("field names split into words (see split_rule); still name-only" if variant != "name"
+                        else "field names only"),
+            **({"split_rule": SPLIT_RULE,
+                "pairs_by_status_vs_name_run": {k: int(v) for k, v in pairs.status_vs_name_run.value_counts().items()},
+                "name_run_proposals_not_proposed_here": int(sum(
+                    1 for r in pd.read_csv(PAIRS_NAME_RUN, keep_default_na=False).itertuples()
+                    if r.match_basis == "proposed_by_similarity"
+                    and _pair_key(_key(r.ri_a, r.field_a), _key(r.ri_b, r.field_b))
+                    not in {_pair_key(_key(a, fa), _key(c, fb)) for a, fa, c, fb in
+                            zip(pairs.ri_a, pairs.field_a, pairs.ri_b, pairs.field_b)}))}
+               if variant != "name" else {}),
             "proposal_rule": "mutual best match between two RIs; no threshold; groups of three need all three pairs",
             "best_score_by_ri_pair": {f"{a}~{b}": float(g.minilm_name_sim.max())
                                       for (a, b), g in sim.groupby(["ri_a", "ri_b"], sort=False)},
@@ -672,8 +762,17 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--baseline-only", action="store_true",
                     help="build from the 117 Table A fields only; files get the suffix _baseline117")
+    ap.add_argument("--similarity-variant", choices=VARIANTS, default="name",
+                    help="name (default, unchanged) or name_split (fields split into words; files get _name_split)")
+    ap.add_argument("--name-splits", action="store_true",
+                    help="only write outputs/table_d_field_name_splits.csv (the split text of every field) and exit")
     args = ap.parse_args(argv)
-    res = build_all(args.baseline_only)
+    if args.name_splits:
+        tab = name_split_table(load_fields(False))
+        tab.to_csv(NAME_SPLITS, index=False)
+        print(f"wrote {rel_path(NAME_SPLITS)}: {len(tab)} fields")
+        return 0
+    res = build_all(args.baseline_only, variant=args.similarity_variant)
     c = res["run"]["counts"]
     print(f"field rows {c['rows_total']} (baseline {c['baseline_total']}, outside {c['outside_baseline_total']}); "
           f"raw paths listed {c['paths_listed_total']}")

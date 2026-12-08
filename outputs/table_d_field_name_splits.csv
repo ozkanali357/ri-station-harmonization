@@ -1,0 +1,141 @@
+ri,field,baseline_117,similarity_eligible,split_text,n_fields_with_same_split_text
+DEIMS,affiliation.networks[0].network.id.prefix,True,True,affiliation networks network id prefix,1
+DEIMS,affiliation.networks[0].network.id.suffix,True,True,affiliation networks network id suffix,1
+DEIMS,affiliation.networks[0].network.name,True,True,affiliation networks network name,1
+DEIMS,affiliation.networks[0].siteCode,True,True,affiliation networks site code,1
+DEIMS,affiliation.networks[0].verified,True,True,affiliation networks verified,1
+DEIMS,affiliation.projects[0].label,True,True,affiliation projects label,1
+DEIMS,affiliation.projects[0].uri,True,True,affiliation projects uri,1
+DEIMS,environmentalCharacteristics.airTemperature.monthlyAverage,True,True,environmental characteristics air temperature monthly average,1
+DEIMS,environmentalCharacteristics.airTemperature.referencePeriod,True,True,environmental characteristics air temperature reference period,1
+DEIMS,environmentalCharacteristics.airTemperature.unit,True,True,environmental characteristics air temperature unit,1
+DEIMS,environmentalCharacteristics.airTemperature.yearlyAverage,True,True,environmental characteristics air temperature yearly average,1
+DEIMS,environmentalCharacteristics.biogeographicalRegion,True,True,environmental characteristics biogeographical region,1
+DEIMS,environmentalCharacteristics.biome,True,True,environmental characteristics biome,1
+DEIMS,environmentalCharacteristics.ecosystemType[0].label,True,True,environmental characteristics ecosystem type label,1
+DEIMS,environmentalCharacteristics.ecosystemType[0].uri,True,True,environmental characteristics ecosystem type uri,1
+DEIMS,environmentalCharacteristics.eunisHabitat[0].label,True,True,environmental characteristics eunis habitat label,1
+DEIMS,environmentalCharacteristics.eunisHabitat[0].uri,True,True,environmental characteristics eunis habitat uri,1
+DEIMS,environmentalCharacteristics.geoBonBiome,True,True,environmental characteristics geo bon biome,1
+DEIMS,environmentalCharacteristics.geology,True,True,environmental characteristics geology,1
+DEIMS,environmentalCharacteristics.hydrology,True,True,environmental characteristics hydrology,1
+DEIMS,environmentalCharacteristics.landforms[0].label,True,True,environmental characteristics landforms label,1
+DEIMS,environmentalCharacteristics.landforms[0].uri,True,True,environmental characteristics landforms uri,1
+DEIMS,environmentalCharacteristics.precipitation.monthlyAverage,True,True,environmental characteristics precipitation monthly average,1
+DEIMS,environmentalCharacteristics.precipitation.referencePeriod,True,True,environmental characteristics precipitation reference period,1
+DEIMS,environmentalCharacteristics.precipitation.unit,True,True,environmental characteristics precipitation unit,1
+DEIMS,environmentalCharacteristics.precipitation.yearlyAverage,True,True,environmental characteristics precipitation yearly average,1
+DEIMS,environmentalCharacteristics.soils,True,True,environmental characteristics soils,1
+DEIMS,environmentalCharacteristics.vegetation,True,True,environmental characteristics vegetation,1
+DEIMS,focusDesignScale.experiments.design,True,True,focus design scale experiments design,1
+DEIMS,focusDesignScale.experiments.scale,True,True,focus design scale experiments scale,1
+DEIMS,focusDesignScale.observations.design,True,True,focus design scale observations design,1
+DEIMS,focusDesignScale.observations.scale,True,True,focus design scale observations scale,1
+DEIMS,focusDesignScale.observedProperties[0].label,True,True,focus design scale observed properties label,1
+DEIMS,focusDesignScale.observedProperties[0].uri,True,True,focus design scale observed properties uri,1
+DEIMS,general.abstract,True,True,general abstract,1
+DEIMS,general.citation,True,True,general citation,1
+DEIMS,general.images[0].alt,True,True,general images alt,1
+DEIMS,general.images[0].url,True,True,general images url,1
+DEIMS,general.landUse[0].label,True,True,general land use label,1
+DEIMS,general.landUse[0].uri,True,True,general land use uri,1
+DEIMS,general.protectionLevel[0].label,True,True,general protection level label,1
+DEIMS,general.protectionLevel[0].uri,True,True,general protection level uri,1
+DEIMS,general.relatedIdentifiers,True,True,general related identifiers,1
+DEIMS,general.relatedSites,True,True,general related sites,1
+DEIMS,general.shortName,True,True,general short name,1
+DEIMS,general.siteName,True,True,general site name,1
+DEIMS,general.siteType,True,True,general site type,1
+DEIMS,general.status.label,True,True,general status label,1
+DEIMS,general.status.uri,True,True,general status uri,1
+DEIMS,general.yearClosed,True,True,general year closed,1
+DEIMS,general.yearEstablished,True,True,general year established,1
+DEIMS,geographic.boundaries,True,True,geographic boundaries,1
+DEIMS,geographic.coordinates,True,True,geographic coordinates,1
+DEIMS,geographic.country,True,True,geographic country,1
+DEIMS,geographic.elevation.avg,True,True,geographic elevation avg,1
+DEIMS,geographic.elevation.max,True,True,geographic elevation max,1
+DEIMS,geographic.elevation.min,True,True,geographic elevation min,1
+DEIMS,geographic.elevation.unit,True,True,geographic elevation unit,1
+DEIMS,geographic.relatedLocations[0].changed,True,True,geographic related locations changed,1
+DEIMS,geographic.relatedLocations[0].id.prefix,True,True,geographic related locations id prefix,1
+DEIMS,geographic.relatedLocations[0].id.suffix,True,True,geographic related locations id suffix,1
+DEIMS,geographic.relatedLocations[0].title,True,True,geographic related locations title,1
+DEIMS,geographic.size.unit,True,True,geographic size unit,1
+DEIMS,geographic.size.value,True,True,geographic size value,1
+DEIMS,infrastructure.accessType,True,True,infrastructure access type,1
+DEIMS,infrastructure.accessibleAllYear,True,True,infrastructure accessible all year,1
+DEIMS,infrastructure.allPartsAccessible,True,True,infrastructure all parts accessible,1
+DEIMS,infrastructure.collection[0].label,True,True,infrastructure collection label,1
+DEIMS,infrastructure.collection[0].uri,True,True,infrastructure collection uri,1
+DEIMS,infrastructure.data.policy.notes,True,True,infrastructure data policy notes,1
+DEIMS,infrastructure.data.policy.rights,True,True,infrastructure data policy rights,1
+DEIMS,infrastructure.data.policy.url[0].title,True,True,infrastructure data policy url title,1
+DEIMS,infrastructure.data.policy.url[0].value,True,True,infrastructure data policy url value,1
+DEIMS,infrastructure.maintenanceInterval,True,True,infrastructure maintenance interval,1
+DEIMS,infrastructure.notes,True,True,infrastructure notes,1
+DEIMS,infrastructure.operation.notes,True,True,infrastructure operation notes,1
+DEIMS,infrastructure.operation.permanent,True,True,infrastructure operation permanent,1
+DEIMS,infrastructure.operation.siteVisitInterval,True,True,infrastructure operation site visit interval,1
+DEIMS,infrastructure.permanentPowerSupply,True,True,infrastructure permanent power supply,1
+DEIMS,projectRelated.lter.lterSiteClassification,True,True,project related lter lter site classification,1
+DEIMS,relatedResources,True,True,related resources,1
+ICOS,22-rdf-syntax-ns#type,True,True,rdf syntax ns type,1
+ICOS,countryCode,True,True,country code,2
+ICOS,dcat#contactPoint,False,False,dcat contact point,1
+ICOS,dcat#theme,True,True,dcat theme,1
+ICOS,description,False,True,description,2
+ICOS,hasAssociatedNetwork,False,True,has associated network,1
+ICOS,hasAssociatedPublication,False,True,has associated publication,1
+ICOS,hasAtcId,True,True,has atc id,1
+ICOS,hasClimateZone,False,True,has climate zone,1
+ICOS,hasDepiction,False,True,has depiction,1
+ICOS,hasDocumentationObject,False,True,has documentation object,1
+ICOS,hasDocumentationUri,False,True,has documentation uri,1
+ICOS,hasEcosystemType,False,True,has ecosystem type,1
+ICOS,hasElevation,True,True,has elevation,1
+ICOS,hasEmail,False,False,has email,1
+ICOS,hasEtcId,False,True,has etc id,1
+ICOS,hasFunding,False,True,has funding,1
+ICOS,hasLabelingDate,False,True,has labeling date,1
+ICOS,hasLatitude,True,True,has latitude,1
+ICOS,hasLongitude,True,True,has longitude,1
+ICOS,hasMeanAnnualPrecip,False,True,has mean annual precip,1
+ICOS,hasMeanAnnualRadiation,False,True,has mean annual radiation,1
+ICOS,hasMeanAnnualTemp,False,True,has mean annual temp,1
+ICOS,hasName,True,True,has name,1
+ICOS,hasOperationalPeriod,False,True,has operational period,1
+ICOS,hasOtcId,False,True,has otc id,1
+ICOS,hasResponsibleOrganization,True,True,has responsible organization,1
+ICOS,hasSpatialCoverage,False,True,has spatial coverage,1
+ICOS,hasStationClass,True,True,has station class,1
+ICOS,hasStationId,True,True,has station id,1
+ICOS,hasTimeZoneOffset,True,True,has time zone offset,1
+ICOS,hasWebpageElements,True,True,has webpage elements,1
+ICOS,hasWigosId,True,True,has wigos id,1
+ICOS,identifier,True,True,identifier,2
+ICOS,isDiscontinued,False,True,is discontinued,1
+ICOS,isPartOf,True,True,is part of,1
+ICOS,operatesOn,False,True,operates on,1
+ICOS,rdf-schema#comment,False,True,rdf schema comment,1
+ICOS,rdf-schema#label,True,True,rdf schema label,1
+ICOS,rdf-schema#seeAlso,False,True,rdf schema see also,1
+ICOS,spatial,True,True,spatial,1
+ICOS,subject,True,True,subject,1
+ICOS,title,True,True,title,1
+ACTRIS,active,True,True,active,1
+ACTRIS,actris_national_facility,True,True,actris national facility,1
+ACTRIS,actris_nf_uri,True,True,actris nf uri,1
+ACTRIS,country_code,True,True,country code,2
+ACTRIS,description,True,True,description,2
+ACTRIS,extra_metadata,True,True,extra metadata,1
+ACTRIS,facility_type,True,True,facility type,1
+ACTRIS,gawid_uri,True,True,gawid uri,1
+ACTRIS,identifier,True,True,identifier,2
+ACTRIS,identifier_type,True,True,identifier type,1
+ACTRIS,location,True,True,location,1
+ACTRIS,name,True,True,name,1
+ACTRIS,operational_since,True,True,operational since,1
+ACTRIS,surroundings,True,True,surroundings,1
+ACTRIS,uri,True,True,uri,1
+ACTRIS,wmo_region,True,True,wmo region,1

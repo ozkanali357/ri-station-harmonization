@@ -1,0 +1,79 @@
+{
+  "script": "scripts/build_table_d.py",
+  "fetch_date": "2026-12-07",
+  "mode": "baseline_117_plus_widened_icos_paths",
+  "similarity_variant": "name_split",
+  "inputs": {
+    "outputs/site_terms_fields.csv": "26b8af2866e6056319e87d07afe62de67e3392021a5a74d5fbb3d6d27042802c",
+    "outputs/widened_fetch_paths.csv": "aae9e3f57422d0807f253fe08479be3540b1d19484fcb837ae5cdd9a66382c07",
+    "outputs/widened_fetch_table_a_rows.csv": "e32acb422aac2ed14ed590ff3b14fa6f57672a51002fb36fe1fa4a446be5b0b1",
+    "outputs/table_e_fill_rates.csv": "1a28738a9e3cd480805722530acb486c5bebbc5403ee44c482a6c01f871f7bc8",
+    "outputs/table_d_similarity_name_split.csv": "318ef991b5f767d84c48ec2f64e042da2b4548e7ca9970329ae657a33ad04736",
+    "outputs/table_d_review_pairs.csv": "86de06668ad50af06fe300972a7618d02232bff160edf98d2272664566dae515",
+    "data/mappings/table_d_hand_checked.csv": "afe95d2bac1eac248255013435b2dcbca7e3f4554dc56362f6de263abb82ca61"
+  },
+  "similarity": {
+    "source": "outputs/table_d_similarity_name_split.csv",
+    "model": "sentence-transformers/all-MiniLM-L6-v2, pinned in scripts/field_model_pin.json; field names split into words (see split_rule); still name-only",
+    "split_rule": "array markers such as [0] are dropped; a break is put at lower-to-upper case changes (siteName -> site Name) and after an upper-case run (WMORegion -> WMO Region); every run of characters other than letters and digits (. _ - # / [ ]) separates words; words that are only digits are dropped (the 22 of 22-rdf-syntax-ns); everything is lower-cased; no abbreviation is expanded and no word is added or removed otherwise",
+    "pairs_by_status_vs_name_run": {
+      "decided": 27,
+      "new": 21,
+      "also_in_name_run": 1
+    },
+    "name_run_proposals_not_proposed_here": 3,
+    "proposal_rule": "mutual best match between two RIs; no threshold; groups of three need all three pairs",
+    "best_score_by_ri_pair": {
+      "DEIMS~ICOS": 0.7318,
+      "DEIMS~ACTRIS": 0.7318,
+      "ICOS~ACTRIS": 1.0
+    },
+    "fields_without_scores": 0,
+    "fields_without_scores_list": [],
+    "next_step": "Similarity covers every eligible field."
+  },
+  "hand_checked_rows": 27,
+  "counts": {
+    "per_ri": {
+      "DEIMS": {
+        "rows": 81,
+        "baseline_117": 81,
+        "outside_baseline": 0,
+        "paths_listed": 81,
+        "paths_with_value_or_withheld": 81
+      },
+      "ICOS": {
+        "rows": 43,
+        "baseline_117": 20,
+        "outside_baseline": 23,
+        "paths_listed": 44,
+        "paths_with_value_or_withheld": 44
+      },
+      "ACTRIS": {
+        "rows": 16,
+        "baseline_117": 16,
+        "outside_baseline": 0,
+        "paths_listed": 22,
+        "paths_with_value_or_withheld": 22
+      }
+    },
+    "rows_total": 140,
+    "baseline_total": 117,
+    "outside_baseline_total": 23,
+    "paths_listed_total": 147,
+    "paths_with_value_or_withheld_total": 147,
+    "concept_rows": 118,
+    "rows_by_basis": {
+      "exact_name": 0,
+      "proposed_by_similarity": 15,
+      "hand_checked": 4
+    },
+    "rows_single_ri": 99,
+    "review_rows_by_batch": {
+      "1": 14,
+      "2": 1
+    },
+    "review_pairs": 49,
+    "deims_populated_zero_fill": 6
+  }
+}

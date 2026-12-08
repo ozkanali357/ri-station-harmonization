@@ -25,6 +25,20 @@ run then is not the pinned one.
 Writes ``outputs/table_d_similarity.csv`` (``ri_a, field_a, ri_b, field_b, minilm_name_sim``; ``ri_a`` before
 ``ri_b`` in the order DEIMS, ICOS, ACTRIS) and ``outputs/table_d_similarity_run.json``. A similarity of field
 names is not evidence that two fields mean the same.
+
+Second text variant, ``--variant name_split``::
+
+    python scripts/table_d_similarity.py --variant name_split
+    python scripts/build_table_d.py --similarity-variant name_split
+
+The same pinned MiniLM, the same exact brute-force cosine over every cross-RI pair, but each field name is
+first split into words (``hasMeanAnnualTemp`` -> ``has mean annual temp``; rule in
+``build_table_d.split_field_name``, every split in ``outputs/table_d_field_name_splits.csv``). It writes
+``outputs/table_d_similarity_name_split.csv`` (score column ``minilm_name_split_sim``) and
+``outputs/table_d_similarity_name_split_run.json`` and never touches the plain-name files. The comparison with
+the committed 3,236 baseline pairs does not apply to split text, so the same run also embeds the plain names and
+requires those to reproduce the committed pinned run (same tolerance, exit 3 otherwise); only then are the split
+scores written. A split text is still a name-only lead.
 """
 from __future__ import annotations
 
@@ -46,18 +60,26 @@ from scripts import compare_fields as cf  # noqa: E402
 
 OUT_PAIRS = ROOT / "outputs" / "table_d_similarity.csv"
 OUT_RUN = ROOT / "outputs" / "table_d_similarity_run.json"
+OUT_PAIRS_SPLIT = td.SIM_NAME_SPLIT
+OUT_RUN_SPLIT = ROOT / "outputs" / "table_d_similarity_name_split_run.json"
 COLUMNS = ["ri_a", "field_a", "ri_b", "field_b", "minilm_name_sim"]
+SPLIT_COLUMNS = ["ri_a", "field_a", "ri_b", "field_b", "minilm_name_split_sim"]
 
 Embedder = Callable[[list[str]], np.ndarray]
 
 
-def cross_ri_similarity(fields: pd.DataFrame, embed: Embedder) -> pd.DataFrame:
-    """Cosine similarity of the names of all fields of different RIs; exact, every pair, no index."""
+def cross_ri_similarity(fields: pd.DataFrame, embed: Embedder,
+                        text_fn: Callable[[str], str] | None = None) -> pd.DataFrame:
+    """Cosine similarity of the names of all fields of different RIs; exact, every pair, no index.
+
+    ``text_fn`` turns a field name into the text that is embedded (default: the name itself); the pairs are
+    still keyed by the field names.
+    """
     f = fields[fields.similarity_eligible].reset_index(drop=True)
-    names = f.field.tolist()
-    unique = sorted(set(names))
+    texts = [text_fn(n) if text_fn else n for n in f.field]
+    unique = sorted(set(texts))
     vec = dict(zip(unique, np.asarray(embed(unique), dtype=np.float64)))
-    mat = np.array([vec[n] for n in names])
+    mat = np.array([vec[t] for t in texts])
     mat = mat / np.clip(np.linalg.norm(mat, axis=1, keepdims=True), 1e-12, None)
     sims = mat @ mat.T
     rank = f.ri.map(td.RI_RANK).to_numpy()
@@ -102,6 +124,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--allow-version-drift", action="store_true")
     ap.add_argument("--allow-unverified-snapshot", action="store_true")
     ap.add_argument("--tolerance", type=float, default=0.0005)
+    ap.add_argument("--variant", choices=("name", "name_split"), default="name",
+                    help="name (default, unchanged) or name_split (field names split into words first)")
     args = ap.parse_args(argv)
 
     pin = cf.load_pin()
@@ -129,12 +153,15 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     fields = td.load_fields(baseline_only=False)
-    pairs = cross_ri_similarity(fields, lambda texts: model.encode(texts, show_progress_bar=False))
+    embed = lambda texts: model.encode(texts, show_progress_bar=False)  # noqa: E731
+    pairs = cross_ri_similarity(fields, embed)          # plain names: the committed-run check applies to these
     check = regression_check(pairs, td.SIM_COMMITTED, args.tolerance)
     print(f"{len(fields)} fields, {len(pairs)} cross-RI pairs; baseline check vs committed run: {check}")
     if not check["ok"]:
         print("The baseline pairs do not reproduce the committed pinned run; nothing written.", file=sys.stderr)
         return 3
+    if args.variant == "name_split":
+        return _write_split(fields, embed, check, pin, installed, drift, loaded, verification, weights_verified, args)
     pairs.to_csv(OUT_PAIRS, index=False)
     manifest = {
         "timestamp_utc": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
@@ -158,6 +185,38 @@ def main(argv: list[str] | None = None) -> int:
     }
     OUT_RUN.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote {OUT_PAIRS.relative_to(ROOT)} and {OUT_RUN.relative_to(ROOT)}. Next: python scripts/build_table_d.py")
+    return 0
+
+
+def _write_split(fields, embed, check, pin, installed, drift, loaded, verification, weights_verified, args) -> int:
+    split = cross_ri_similarity(fields, embed, text_fn=td.split_field_name)
+    split = split.rename(columns={"minilm_name_sim": "minilm_name_split_sim"})[SPLIT_COLUMNS]
+    split.to_csv(OUT_PAIRS_SPLIT, index=False)
+    manifest = {
+        "timestamp_utc": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+        "script": "scripts/table_d_similarity.py --variant name_split",
+        "variant": "name_split",
+        "method": "exact brute-force cosine of L2-normalised MiniLM embeddings of SPLIT field names; every cross-RI pair",
+        "split_rule": td.SPLIT_RULE,
+        "split_table": "outputs/table_d_field_name_splits.csv",
+        "fields": {ri: int(((fields.ri == ri) & fields.similarity_eligible).sum()) for ri in td.RIS},
+        "pairs": int(len(split)),
+        "output": {"file": str(OUT_PAIRS_SPLIT.relative_to(ROOT)), "sha256": cf._sha256_file(OUT_PAIRS_SPLIT)},
+        "plain_name_check_vs_committed_run": check,
+        "plain_name_outputs_changed": False,
+        "model": {"name": pin["model"], "revision_pinned": pin["revision"], "revision_loaded": loaded,
+                  "revision_loaded_verification": verification, "weights_verified": weights_verified,
+                  "allow_unverified_snapshot": bool(args.allow_unverified_snapshot)},
+        "seed": pin["seed"],
+        "pin_file": {"file": "scripts/field_model_pin.json", "sha256": cf._sha256_file(cf.PIN_FILE)},
+        "library_versions": installed,
+        "library_version_drift_from_pin": drift,
+        "python": platform.python_version(),
+        "platform": platform.platform(),
+    }
+    OUT_RUN_SPLIT.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    print(f"Wrote {OUT_PAIRS_SPLIT.relative_to(ROOT)} and {OUT_RUN_SPLIT.relative_to(ROOT)}. "
+          "Next: python scripts/build_table_d.py --similarity-variant name_split")
     return 0
 
 

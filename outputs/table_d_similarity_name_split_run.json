@@ -1,0 +1,53 @@
+{
+  "timestamp_utc": "2026-12-08T03:00:36+00:00",
+  "script": "scripts/table_d_similarity.py --variant name_split",
+  "variant": "name_split",
+  "method": "exact brute-force cosine of L2-normalised MiniLM embeddings of SPLIT field names; every cross-RI pair",
+  "split_rule": "array markers such as [0] are dropped; a break is put at lower-to-upper case changes (siteName -> site Name) and after an upper-case run (WMORegion -> WMO Region); every run of characters other than letters and digits (. _ - # / [ ]) separates words; words that are only digits are dropped (the 22 of 22-rdf-syntax-ns); everything is lower-cased; no abbreviation is expanded and no word is added or removed otherwise",
+  "split_table": "outputs/table_d_field_name_splits.csv",
+  "fields": {
+    "DEIMS": 81,
+    "ICOS": 41,
+    "ACTRIS": 16
+  },
+  "pairs": 5273,
+  "output": {
+    "file": "outputs/table_d_similarity_name_split.csv",
+    "sha256": "318ef991b5f767d84c48ec2f64e042da2b4548e7ca9970329ae657a33ad04736"
+  },
+  "plain_name_check_vs_committed_run": {
+    "pairs_compared": 3236,
+    "pairs_missing_in_new_run": 0,
+    "max_abs_diff": 0.0,
+    "worst_pair": null,
+    "tolerance": 0.0005,
+    "ok": true
+  },
+  "plain_name_outputs_changed": false,
+  "model": {
+    "name": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision_pinned": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "revision_loaded": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "revision_loaded_verification": "verified 15/15 weight file(s) against pin",
+    "weights_verified": true,
+    "allow_unverified_snapshot": false
+  },
+  "seed": 42,
+  "pin_file": {
+    "file": "scripts/field_model_pin.json",
+    "sha256": "6d21364aab5868822cbeb93d86331d7992e9e6a966b4aba4ec94ff2c3a10bc9c"
+  },
+  "library_versions": {
+    "sentence-transformers": "6.2.0",
+    "transformers": "5.22.1",
+    "torch": "2.15.0",
+    "huggingface_hub": "2.4.0",
+    "tokenizers": "0.23.3",
+    "scikit-learn": "1.9.0",
+    "numpy": "2.5.2",
+    "pandas": "3.0.5"
+  },
+  "library_version_drift_from_pin": {},
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35"
+}

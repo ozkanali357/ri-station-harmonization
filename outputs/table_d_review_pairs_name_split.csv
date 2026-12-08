@@ -1,0 +1,50 @@
+review_order,ri_a,field_a,ri_b,field_b,match_basis,minilm_name_split_sim,rank_a_to_b,rank_b_to_a,review_batch,batch_reason,baseline_117,in_concept_row,decision,evidence,checked_by,checked_at,status_vs_name_run
+1,ICOS,countryCode,ACTRIS,country_code,hand_checked,1.0,1,1,1,core_site_metadata,True,TD-017,yes,"ISO 3166-1 alpha-2 country code (e.g. FI, SE)",ozkanali,2026-12-08,decided
+2,ICOS,description,ACTRIS,description,hand_checked,1.0,1,1,1,other_folded_into_batch_1,False,TD-016,yes,Narrative site/facility description text (ACTRIS empty_in_source),ozkanali,2026-12-08,decided
+3,ICOS,identifier,ACTRIS,identifier,hand_checked,1.0,1,1,1,core_site_metadata,True,TD-018,yes,Short station/facility identifier code (dcterms:identifier on 15/25 FI ICOS),ozkanali,2026-12-08,decided
+4,DEIMS,general.relatedIdentifiers,ACTRIS,identifier,proposed_by_similarity,0.7318,1,1,1,core_site_metadata,True,,,,,,new
+5,DEIMS,general.relatedIdentifiers,ICOS,identifier,proposed_by_similarity,0.7318,1,1,1,core_site_metadata,True,,,,,,new
+6,DEIMS,environmentalCharacteristics.ecosystemType[0].label,ICOS,hasEcosystemType,proposed_by_similarity,0.7239,1,1,1,core_site_metadata,False,TD-001,,,,,new
+7,ICOS,hasOperationalPeriod,ACTRIS,operational_since,proposed_by_similarity,0.7203,1,1,1,core_site_metadata,False,TD-002,,,,,new
+8,DEIMS,geographic.elevation.max,ICOS,hasElevation,proposed_by_similarity,0.6506,1,1,1,core_site_metadata,True,TD-003,,,,,new
+9,DEIMS,affiliation.networks[0].network.name,ICOS,hasAssociatedNetwork,proposed_by_similarity,0.6503,1,1,1,other_folded_into_batch_1,False,TD-004,,,,,new
+10,DEIMS,general.status.uri,ACTRIS,uri,hand_checked,0.6402,1,1,1,core_site_metadata,True,,no,DEIMS status.uri is status vocabulary URI (elter_cl/10772); ACTRIS uri is facility URL,ozkanali,2026-12-08,decided
+11,ICOS,hasName,ACTRIS,name,proposed_by_similarity,0.6306,1,1,1,core_site_metadata,True,,,,,,new
+12,ICOS,title,ACTRIS,name,hand_checked,0.6191,1,2,1,core_site_metadata,True,TD-019,yes,Primary human-readable station/facility name (dcterms:title on 15/25 FI ICOS),ozkanali,2026-12-08,decided
+13,DEIMS,geographic.country,ACTRIS,country_code,hand_checked,0.6031,1,1,1,core_site_metadata,True,TD-017,yes,Added to close 3-RI country group (DEIMS country name list vs ACTRIS ISO alpha-2 code),ozkanali,2026-12-08,decided
+14,DEIMS,geographic.country,ICOS,countryCode,hand_checked,0.6031,1,1,1,core_site_metadata,True,TD-017,yes,Country of site/station (country name list vs ISO alpha-2 code),ozkanali,2026-12-08,decided
+15,DEIMS,general.status.uri,ICOS,hasDocumentationUri,proposed_by_similarity,0.5782,1,1,1,core_site_metadata,False,TD-005,,,,,new
+16,DEIMS,geographic.coordinates,ICOS,hasLongitude,proposed_by_similarity,0.5655,1,1,1,core_site_metadata,True,TD-006,,,,,new
+17,ICOS,spatial,ACTRIS,surroundings,hand_checked,0.5599,1,1,1,core_site_metadata,True,,no,ICOS dcterms:spatial is blank-node geometry URI; ACTRIS surroundings is empty_in_source,ozkanali,2026-12-08,decided
+18,DEIMS,geographic.country,ACTRIS,location,hand_checked,0.5423,2,1,1,core_site_metadata,True,,no,DEIMS geographic.country is country name list; ACTRIS location is GeoJSON Point,ozkanali,2026-12-08,decided
+19,ICOS,hasDocumentationUri,ACTRIS,uri,proposed_by_similarity,0.5045,1,1,1,core_site_metadata,False,,,,,,new
+20,DEIMS,geographic.relatedLocations[0].title,ICOS,spatial,proposed_by_similarity,0.4851,1,1,1,core_site_metadata,True,TD-007,,,,,new
+21,DEIMS,geographic.boundaries,ICOS,hasSpatialCoverage,proposed_by_similarity,0.4736,1,1,1,core_site_metadata,False,TD-008,,,,,new
+22,ICOS,operatesOn,ACTRIS,operational_since,hand_checked,0.472,1,2,1,core_site_metadata,False,,no,ICOS operatesOn is host site URI; ACTRIS operational_since is start date (empty_in_source),ozkanali,2026-12-08,decided
+23,DEIMS,infrastructure.maintenanceInterval,ICOS,hasOperationalPeriod,proposed_by_similarity,0.4517,1,1,1,core_site_metadata,False,,,,,,new
+24,DEIMS,general.siteType,ACTRIS,facility_type,proposed_by_similarity,0.4456,1,1,1,core_site_metadata,True,TD-009,,,,,also_in_name_run
+25,DEIMS,general.shortName,ACTRIS,name,hand_checked,0.4279,1,1,1,core_site_metadata,True,,no,DEIMS shortName is abbreviated alias (Seili LTER); ACTRIS name is full facility name,ozkanali,2026-12-08,decided
+26,DEIMS,infrastructure.collection[0].label,ICOS,rdf-schema#label,hand_checked,0.4102,1,1,1,other_folded_into_batch_1,True,,no,DEIMS collection.label is equipment tag list; ICOS rdfs:label is short station code,ozkanali,2026-12-08,decided
+27,DEIMS,infrastructure.operation.permanent,ACTRIS,operational_since,proposed_by_similarity,0.3939,1,1,1,core_site_metadata,True,,,,,,new
+28,DEIMS,geographic.boundaries,ACTRIS,surroundings,hand_checked,0.3892,1,2,1,core_site_metadata,True,,no,DEIMS boundaries is WKT polygon (excluded_by_rule); ACTRIS surroundings is text,ozkanali,2026-12-08,decided
+29,DEIMS,infrastructure.notes,ICOS,hasFunding,proposed_by_similarity,0.3789,1,1,1,other_folded_into_batch_1,False,TD-010,,,,,new
+30,DEIMS,general.status.label,ICOS,hasLabelingDate,hand_checked,0.3713,1,2,1,core_site_metadata,False,,no,DEIMS status.label is status text (Operational); ICOS hasLabelingDate is ISO date,ozkanali,2026-12-08,decided
+31,DEIMS,infrastructure.allPartsAccessible,ICOS,isPartOf,proposed_by_similarity,0.3696,1,1,1,other_folded_into_batch_1,True,TD-011,,,,,new
+32,DEIMS,relatedResources,ACTRIS,description,proposed_by_similarity,0.3693,1,1,1,other_folded_into_batch_1,True,,,,,,new
+33,DEIMS,infrastructure.collection[0].label,ACTRIS,extra_metadata,proposed_by_similarity,0.3579,1,1,1,core_site_metadata,True,TD-012,,,,,new
+34,ICOS,rdf-schema#label,ACTRIS,extra_metadata,hand_checked,0.3538,1,1,1,core_site_metadata,True,,no,ICOS rdfs:label is short station code; ACTRIS extra_metadata is nested EBAS dict,ozkanali,2026-12-08,decided
+35,DEIMS,infrastructure.operation.notes,ACTRIS,actris_national_facility,proposed_by_similarity,0.3536,1,1,1,core_site_metadata,True,TD-013,,,,,new
+36,DEIMS,infrastructure.operation.notes,ICOS,hasResponsibleOrganization,hand_checked,0.3213,4,3,1,other_folded_into_batch_1,True,,no,DEIMS operation.notes is text note (excluded_by_rule); ICOS field is organization URI,ozkanali,2026-12-08,decided
+37,DEIMS,general.yearClosed,ACTRIS,operational_since,hand_checked,0.32,1,6,1,core_site_metadata,True,,no,DEIMS yearClosed is closure year; ACTRIS operational_since is start date,ozkanali,2026-12-08,decided
+38,DEIMS,general.abstract,ACTRIS,description,hand_checked,0.3182,1,3,1,other_folded_into_batch_1,True,TD-016,yes,Narrative site/facility description (DEIMS abstract excluded_by_rule; ACTRIS empty_in_source),ozkanali,2026-12-08,decided
+39,DEIMS,general.abstract,ICOS,description,hand_checked,0.3182,1,3,1,other_folded_into_batch_1,False,TD-016,yes,Narrative site/station description (DEIMS abstract excluded_by_rule; ICOS dcterms:description),ozkanali,2026-12-08,decided
+40,DEIMS,infrastructure.operation.siteVisitInterval,ACTRIS,actris_national_facility,hand_checked,0.3122,1,2,1,core_site_metadata,True,,no,DEIMS siteVisitInterval is integer months (12); ACTRIS actris_national_facility is NF status,ozkanali,2026-12-08,decided
+41,DEIMS,general.siteName,ICOS,title,hand_checked,0.2654,2,5,1,core_site_metadata,True,TD-019,yes,Primary human-readable full site/station name (dcterms:title on 15/25 FI ICOS),ozkanali,2026-12-08,decided
+42,DEIMS,general.siteName,ACTRIS,name,hand_checked,0.2544,1,2,1,core_site_metadata,True,TD-019,yes,Added to close 3-RI full site/facility name group (DEIMS siteName vs ACTRIS name),ozkanali,2026-12-08,decided
+43,DEIMS,general.images[0].alt,ICOS,dcat#theme,proposed_by_similarity,0.2496,1,1,1,other_folded_into_batch_1,True,TD-014,,,,,new
+44,ICOS,hasAtcId,ACTRIS,gawid_uri,hand_checked,0.2435,6,5,1,core_site_metadata,True,,no,ICOS hasAtcId is internal ATC integer ID; ACTRIS gawid_uri is WMO GAW station code,ozkanali,2026-12-08,decided
+45,DEIMS,general.landUse[0].label,ACTRIS,identifier,hand_checked,0.2227,7,14,1,core_site_metadata,True,,no,DEIMS landUse.label is HILUCS land-use category; ACTRIS identifier is facility code,ozkanali,2026-12-08,decided
+46,DEIMS,general.landUse[0].label,ICOS,identifier,hand_checked,0.2227,9,14,1,core_site_metadata,True,,no,DEIMS landUse.label is HILUCS land-use category; ICOS identifier is station code,ozkanali,2026-12-08,decided
+47,DEIMS,infrastructure.operation.siteVisitInterval,ICOS,hasAssociatedNetwork,hand_checked,0.2045,6,25,1,other_folded_into_batch_1,False,,no,DEIMS siteVisitInterval is integer months; ICOS hasAssociatedNetwork is network URI,ozkanali,2026-12-08,decided
+48,ICOS,hasAssociatedNetwork,ACTRIS,actris_national_facility,hand_checked,0.1947,10,8,1,core_site_metadata,False,,no,ICOS hasAssociatedNetwork is network URI list; ACTRIS field is NF designation string,ozkanali,2026-12-08,decided
+49,DEIMS,environmentalCharacteristics.airTemperature.yearlyAverage,ICOS,hasMeanAnnualTemp,proposed_by_similarity,0.5639,1,1,2,meteorology_soil,False,TD-015,,,,,new

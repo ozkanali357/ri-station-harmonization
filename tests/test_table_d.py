@@ -340,3 +340,107 @@ def test_baseline_only_filters_non_baseline_hand_checked_pairs(tmp_path):
     assert res["run"]["hand_checked_rows"] == 2
     hc = res["table"][res["table"].match_basis == "hand_checked"]
     assert len(hc) == 2
+
+
+# ---- name_split text variant -----------------------------------------------------------------------------
+
+@pytest.mark.parametrize("name,expected", [
+    ("hasMeanAnnualTemp", "has mean annual temp"),
+    ("hasMeanAnnualPrecip", "has mean annual precip"),
+    ("hasMeanAnnualRadiation", "has mean annual radiation"),
+    ("22-rdf-syntax-ns#type", "rdf syntax ns type"),
+    ("rdf-schema#label", "rdf schema label"),
+    ("dcat#contactPoint", "dcat contact point"),
+    ("general.siteName", "general site name"),
+    ("affiliation.networks[0].network.id.prefix", "affiliation networks network id prefix"),
+    ("environmentalCharacteristics.airTemperature.monthlyAverage",
+     "environmental characteristics air temperature monthly average"),
+    ("environmentalCharacteristics.ecosystemType[0].uri", "environmental characteristics ecosystem type uri"),
+    ("projectRelated.lter.lterSiteClassification", "project related lter lter site classification"),
+    ("extra_metadata", "extra metadata"),
+    ("identifier", "identifier"),
+])
+def test_split_field_name(name, expected):
+    assert td.split_field_name(name) == expected
+
+
+def test_acronym_runs_are_kept_together():
+    assert td.split_field_name("WMORegionCode") == "wmo region code"
+
+
+def test_every_committed_field_splits_to_words_and_the_scan_file_is_current():
+    fields = td.load_fields(False)
+    tab = td.name_split_table(fields)
+    assert len(tab) == 140 and (tab.split_text != "").all()
+    assert not tab.split_text.str.contains(r"[^a-z ]").any()          # lower-case letters and spaces only
+    assert not tab.split_text.map(lambda t: any(w.isdigit() for w in t.split())).any()
+    committed = pd.read_csv(td.NAME_SPLITS, keep_default_na=False)
+    assert list(committed.field) == list(tab.field) and list(committed.split_text) == list(tab.split_text)
+    # the three ICOS climate fields from the brief
+    got = dict(zip(tab.field, tab.split_text))
+    assert got["hasMeanAnnualTemp"] == "has mean annual temp" and got["hasMeanAnnualRadiation"] == "has mean annual radiation"
+
+
+def _bow_embed(texts):
+    """Test-only stand-in for MiniLM: bag of words over a fixed vocabulary. Never a result."""
+    vocab = sorted({w for t in texts for w in t.split()} | {"x"})
+    return np.array([[t.split().count(w) for w in vocab] for t in texts], dtype=float)
+
+
+def test_split_variant_embeds_split_text_but_keys_pairs_by_field_name():
+    f = _fields([("DEIMS", "general.siteName", True), ("ICOS", "site_name", True), ("ICOS", "hasEmail", False)])
+    plain = sim_mod.cross_ri_similarity(f, _bow_embed)
+    split = sim_mod.cross_ri_similarity(f, _bow_embed, text_fn=td.split_field_name)
+    assert len(plain) == len(split) == 1                              # hasEmail left out in both
+    assert split.field_a.iloc[0] == "general.siteName" and split.field_b.iloc[0] == "site_name"
+    assert plain.minilm_name_sim.iloc[0] == 0.0                       # one unsplit token each, no overlap
+    assert 0.0 < split.minilm_name_sim.iloc[0] < 1.0                  # shares the words "site name"
+
+
+@pytest.fixture(scope="module")
+def split_sim_file(tmp_path_factory):
+    fields = td.load_fields(False)
+    sim = sim_mod.cross_ri_similarity(fields, _bow_embed, text_fn=td.split_field_name)
+    p = tmp_path_factory.mktemp("split") / "table_d_similarity_name_split.csv"
+    sim.rename(columns={"minilm_name_sim": "minilm_name_split_sim"})[sim_mod.SPLIT_COLUMNS].to_csv(p, index=False)
+    return p
+
+
+def test_variant_keeps_every_hand_decision_and_labels_new_proposals(split_sim_file):
+    default = td.build_all(write=False)
+    res = td.build_all(write=False, variant="name_split", sim_file=split_sim_file)
+    hand = pd.read_csv(td.HAND, keep_default_na=False)
+    p = res["pairs"]
+    assert "minilm_name_split_sim" in p.columns and "minilm_name_sim" not in p.columns
+    keys = {(r.ri_a, r.field_a, r.ri_b, r.field_b): r for r in p.itertuples()}
+    for h in hand.itertuples():                                       # decided pairs stay decided, with their text
+        r = keys[(h.ri_a, h.field_a, h.ri_b, h.field_b)]
+        assert (r.match_basis, r.decision, r.evidence, r.status_vs_name_run) == ("hand_checked", h.decision,
+                                                                                h.evidence, "decided")
+    proposed = p[p.match_basis != "hand_checked"]
+    assert set(proposed.status_vs_name_run) <= {"new", "also_in_name_run"}
+    # no proposal repeats a pair that was decided no
+    no = {(h.ri_a, h.field_a, h.ri_b, h.field_b) for h in hand.itertuples() if h.decision == "no"}
+    assert not any((r.ri_a, r.field_a, r.ri_b, r.field_b) in no for r in proposed.itertuples())
+    # hand_checked groups are exactly the default run's
+    cols = ["concept_label", "ris_present"]
+    groups = lambda t: set(map(tuple, t[t.match_basis == "hand_checked"][cols].values))  # noqa: E731
+    assert groups(res["table"]) == groups(default["table"]) and len(groups(default["table"])) == 4
+    assert res["run"]["similarity_variant"] == "name_split" and "split_rule" in res["run"]["similarity"]
+    contact = {"hasEmail", "dcat#contactPoint"}
+    assert not (set(p.field_a) | set(p.field_b)) & contact
+
+
+def test_variant_writes_only_suffixed_files_and_leaves_plain_name_outputs_alone(split_sim_file, tmp_path, monkeypatch):
+    monkeypatch.setattr(td, "OUT", tmp_path)
+    td.build_all(write=True, variant="name_split", sim_file=split_sim_file)
+    names = sorted(p.name for p in tmp_path.iterdir())
+    assert names == ["table_d_concepts_name_split.csv", "table_d_note_name_split.md",
+                     "table_d_review_pairs_name_split.csv", "table_d_run_name_split.json"]
+
+
+def test_variant_needs_its_similarity_file_and_not_baseline_only(tmp_path):
+    with pytest.raises(SystemExit):
+        td.build_all(write=False, variant="name_split", sim_file=tmp_path / "missing.csv")
+    with pytest.raises(ValueError, match="baseline-only"):
+        td.build_all(baseline_only=True, write=False, variant="name_split")
