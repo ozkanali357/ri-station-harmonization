@@ -10,7 +10,7 @@
     "outputs/field_similarity_deims_icos.csv": "22d77aa40a64293c744b2ac668967071532c4804411fc49302c358f136943a08",
     "outputs/field_similarity_deims_actris.csv": "8a6dda2f7fa9e5d06e797cf1f5142e3ab1dbb01435359a28212412f24d5914c5",
     "outputs/field_similarity_icos_actris.csv": "d794cb4e74ba780d3fb63471d49ae50cca8b3f4b885f73e9cbe4662cb4c2ca91",
-    "data/mappings/table_d_hand_checked.csv": "927809f8fda12f131064ef861a927ddbf09f26218d818e8ad2d0cf371e43bc1f"
+    "data/mappings/table_d_hand_checked.csv": "afe95d2bac1eac248255013435b2dcbca7e3f4554dc56362f6de263abb82ca61"
   },
   "similarity": {
     "source": "outputs/field_similarity_*.csv (committed, 117 baseline fields only)",
@@ -25,7 +25,7 @@
     "fields_without_scores_list": [],
     "next_step": "Similarity covers every eligible field."
   },
-  "hand_checked_rows": 0,
+  "hand_checked_rows": 21,
   "counts": {
     "per_ri": {
       "DEIMS": {
@@ -55,18 +55,18 @@
     "outside_baseline_total": 0,
     "paths_listed_total": 124,
     "paths_with_value_or_withheld_total": 124,
-    "concept_rows": 102,
+    "concept_rows": 108,
     "rows_by_basis": {
-      "exact_name": 1,
-      "proposed_by_similarity": 13,
-      "hand_checked": 0
+      "exact_name": 0,
+      "proposed_by_similarity": 2,
+      "hand_checked": 4
     },
-    "rows_single_ri": 88,
+    "rows_single_ri": 102,
     "review_rows_by_batch": {
-      "1": 14,
+      "1": 2,
       "2": 0
     },
-    "review_pairs": 23,
+    "review_pairs": 25,
     "deims_populated_zero_fill": 6
   }
 }
