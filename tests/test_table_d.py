@@ -325,3 +325,35 @@ def test_default_table_e_grouping_is_unchanged_without_a_map():
     a = pd.DataFrame([{"canonical_concept": "identifier", "ri": ri, "status": "populated"} for ri in ("ICOS", "ACTRIS")])
     c = te.concept_table(a)
     assert list(c.concept_group) == ["identifier"] and int(c.n_ris_populated.iloc[0]) == 2
+
+
+# ---- review sheet -------------------------------------------------------------------------------------
+
+sheet = _load("build_table_d_review_sheet")
+
+
+def test_review_sheet_columns_start_with_the_hand_checked_file_columns_and_are_unfilled():
+    pairs = pd.read_csv(sheet.PAIRS, keep_default_na=False, dtype=str)
+    pairs["review_order"] = pairs.review_order.astype(int)
+    concepts = pd.read_csv(sheet.CONCEPTS, keep_default_na=False)
+    df = sheet.build_sheet(pairs, concepts, "1")
+    assert list(df.columns[:8]) == td.HAND_COLUMNS
+    assert len(df) == int((pairs.review_batch == "1").sum())
+    assert list(df.review_order) == sorted(df.review_order)
+    assert (df[["decision", "evidence", "checked_by", "checked_at", "note"]] == "").all().all()
+    assert not re.search(r"[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.[a-z]+", df.to_csv(index=False))
+    assert set(df.match_basis) <= {"exact_name", "proposed_by_similarity"}
+
+
+def test_a_yes_row_copied_to_the_hand_file_becomes_hand_checked(tmp_path):
+    pairs = pd.read_csv(sheet.PAIRS, keep_default_na=False, dtype=str)
+    pairs["review_order"] = pairs.review_order.astype(int)
+    concepts = pd.read_csv(sheet.CONCEPTS, keep_default_na=False)
+    df = sheet.build_sheet(pairs, concepts, "1")
+    two = df[df.n_ris_in_row == 2].iloc[0].copy()
+    two["decision"], two["checked_by"], two["checked_at"], two["evidence"] = "yes", "ali", "2026-12-08", "landing pages"
+    h = tmp_path / "h.csv"
+    pd.DataFrame([two[td.HAND_COLUMNS]]).to_csv(h, index=False)
+    res = td.build_all(hand_path=h, write=False)
+    row = res["table"][res["table"].match_basis == "hand_checked"]
+    assert len(row) == 1 and row.iloc[0].concept_label.split(" ~ ")[0] in (two.field_a, two.field_b)
