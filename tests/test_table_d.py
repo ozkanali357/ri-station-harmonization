@@ -444,3 +444,52 @@ def test_variant_needs_its_similarity_file_and_not_baseline_only(tmp_path):
         td.build_all(write=False, variant="name_split", sim_file=tmp_path / "missing.csv")
     with pytest.raises(ValueError, match="baseline-only"):
         td.build_all(baseline_only=True, write=False, variant="name_split")
+
+
+# ---- name_split review sheet (new pairs only) -------------------------------------------------------------
+
+sheet = _load("build_table_d_review_sheet")
+
+def _split_sheet():
+    pairs = pd.read_csv(sheet.PAIRS_SPLIT, keep_default_na=False, dtype=str)
+    pairs["review_order"] = pairs.review_order.astype(int)
+    concepts = pd.read_csv(sheet.CONCEPTS_SPLIT, keep_default_na=False)
+    plain = pd.read_csv(sheet.SIM_PLAIN, keep_default_na=False)
+    hand = pd.read_csv(td.HAND, keep_default_na=False, dtype=str)
+    return sheet.build_split_sheet(pairs, concepts, plain, hand), pairs, hand
+
+
+def test_split_sheet_has_only_new_pairs_and_never_prefills_a_decision():
+    df, pairs, hand = _split_sheet()
+    assert len(df) == int((pairs.status_vs_name_run == "new").sum())
+    assert list(df.columns[:8]) == td.HAND_COLUMNS
+    assert (df[["decision", "evidence", "checked_by", "checked_at", "note"]] == "").all().all()
+    assert list(df.pair_id) == [f"S{i:02d}" for i in range(1, len(df) + 1)]
+    decided = {(r.ri_a, r.field_a, r.ri_b, r.field_b) for r in hand.itertuples()}
+    assert not any((r.ri_a, r.field_a, r.ri_b, r.field_b) in decided for r in df.itertuples())
+    assert set(df.also_in_plain_name_run) == {"no"} and (df.minilm_name_plain_sim != "").all()
+    assert not re.search(r"[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\.[a-z]+", df.to_csv(index=False))
+    assert not df.field_a.str.contains(td.CONTACT_RE).any() and not df.field_b.str.contains(td.CONTACT_RE).any()
+
+
+def test_split_sheet_cautions_name_the_shape_differences():
+    df, _, _ = _split_sheet()
+    c = {(r.field_a, r.field_b): r.caution for r in df.itertuples()}
+    assert "withheld by rule" in c[("general.relatedIdentifiers", "identifier")]
+    assert "statistic" in c[("geographic.elevation.max", "hasElevation")]
+    assert "coordinate pair against a single axis" in c[("geographic.coordinates", "hasLongitude")]
+    assert "empty in every record" in c[("hasOperationalPeriod", "operational_since")]
+    hn = c[("hasName", "name")]
+    assert "already in hand_checked row" in hn and "two fields of one RI" in hn and "title" in hn
+    assert c[("environmentalCharacteristics.airTemperature.yearlyAverage", "hasMeanAnnualTemp")] == ""
+
+
+def test_yes_requirements_lists_the_missing_pairs_and_the_collisions():
+    hand = pd.DataFrame([("ICOS", "identifier", "ACTRIS", "identifier", "yes", "e", "ali", "2026-12-08"),
+                         ("ICOS", "title", "ACTRIS", "name", "yes", "e", "ali", "2026-12-08")], columns=HAND_COLS)
+    req = sheet.yes_requirements(("DEIMS", "x"), ("ICOS", "identifier"), hand)
+    assert req["needed"] == ["DEIMS:x ~ ACTRIS:identifier"] and not req["clash"]
+    clash = sheet.yes_requirements(("ICOS", "hasName"), ("ACTRIS", "name"), hand)
+    assert clash["clash"] == {"ICOS": ["hasName", "title"]}
+    free = sheet.yes_requirements(("DEIMS", "a"), ("ICOS", "b"), hand)
+    assert free == {"needed": [], "clash": {}}
