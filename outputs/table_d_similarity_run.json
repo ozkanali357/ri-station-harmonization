@@ -1,0 +1,53 @@
+{
+  "timestamp_utc": "2026-12-08T00:43:03+00:00",
+  "script": "scripts/table_d_similarity.py",
+  "method": "exact brute-force cosine of L2-normalised MiniLM embeddings of field names; every cross-RI pair",
+  "fields": {
+    "DEIMS": 81,
+    "ICOS": 41,
+    "ACTRIS": 16
+  },
+  "fields_left_out_contact": [
+    "ICOS:dcat#contactPoint",
+    "ICOS:hasEmail"
+  ],
+  "pairs": 5273,
+  "output": {
+    "file": "outputs/table_d_similarity.csv",
+    "sha256": "618975f097dda375d9f2aff625a3e10443795915ba600aab8a3d7f3f13b2767d"
+  },
+  "baseline_check": {
+    "pairs_compared": 3236,
+    "pairs_missing_in_new_run": 0,
+    "max_abs_diff": 0.0,
+    "worst_pair": null,
+    "tolerance": 0.0005,
+    "ok": true
+  },
+  "model": {
+    "name": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision_pinned": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "revision_loaded": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "revision_loaded_verification": "verified 15/15 weight file(s) against pin",
+    "weights_verified": true,
+    "allow_unverified_snapshot": false
+  },
+  "seed": 42,
+  "pin_file": {
+    "file": "scripts/field_model_pin.json",
+    "sha256": "6d21364aab5868822cbeb93d86331d7992e9e6a966b4aba4ec94ff2c3a10bc9c"
+  },
+  "library_versions": {
+    "sentence-transformers": "6.2.0",
+    "transformers": "5.22.1",
+    "torch": "2.15.0",
+    "huggingface_hub": "2.4.0",
+    "tokenizers": "0.23.3",
+    "scikit-learn": "1.9.0",
+    "numpy": "2.5.2",
+    "pandas": "3.0.5"
+  },
+  "library_version_drift_from_pin": {},
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35"
+}

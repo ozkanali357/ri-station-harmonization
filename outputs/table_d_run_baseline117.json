@@ -1,0 +1,72 @@
+{
+  "script": "scripts/build_table_d.py",
+  "fetch_date": "2026-12-07",
+  "mode": "baseline_117_only",
+  "inputs": {
+    "outputs/site_terms_fields.csv": "26b8af2866e6056319e87d07afe62de67e3392021a5a74d5fbb3d6d27042802c",
+    "outputs/widened_fetch_paths.csv": "aae9e3f57422d0807f253fe08479be3540b1d19484fcb837ae5cdd9a66382c07",
+    "outputs/widened_fetch_table_a_rows.csv": "e32acb422aac2ed14ed590ff3b14fa6f57672a51002fb36fe1fa4a446be5b0b1",
+    "outputs/table_e_fill_rates.csv": "1a28738a9e3cd480805722530acb486c5bebbc5403ee44c482a6c01f871f7bc8",
+    "outputs/field_similarity_deims_icos.csv": "22d77aa40a64293c744b2ac668967071532c4804411fc49302c358f136943a08",
+    "outputs/field_similarity_deims_actris.csv": "8a6dda2f7fa9e5d06e797cf1f5142e3ab1dbb01435359a28212412f24d5914c5",
+    "outputs/field_similarity_icos_actris.csv": "d794cb4e74ba780d3fb63471d49ae50cca8b3f4b885f73e9cbe4662cb4c2ca91",
+    "data/mappings/table_d_hand_checked.csv": "927809f8fda12f131064ef861a927ddbf09f26218d818e8ad2d0cf371e43bc1f"
+  },
+  "similarity": {
+    "source": "outputs/field_similarity_*.csv (committed, 117 baseline fields only)",
+    "model": "sentence-transformers/all-MiniLM-L6-v2, pinned in scripts/field_model_pin.json; field names only",
+    "proposal_rule": "mutual best match between two RIs; no threshold; groups of three need all three pairs",
+    "best_score_by_ri_pair": {
+      "DEIMS~ICOS": 0.5652,
+      "DEIMS~ACTRIS": 0.6401,
+      "ICOS~ACTRIS": 1.0
+    },
+    "fields_without_scores": 0,
+    "fields_without_scores_list": [],
+    "next_step": "Similarity covers every eligible field."
+  },
+  "hand_checked_rows": 0,
+  "counts": {
+    "per_ri": {
+      "DEIMS": {
+        "rows": 81,
+        "baseline_117": 81,
+        "outside_baseline": 0,
+        "paths_listed": 81,
+        "paths_with_value_or_withheld": 81
+      },
+      "ICOS": {
+        "rows": 20,
+        "baseline_117": 20,
+        "outside_baseline": 0,
+        "paths_listed": 21,
+        "paths_with_value_or_withheld": 21
+      },
+      "ACTRIS": {
+        "rows": 16,
+        "baseline_117": 16,
+        "outside_baseline": 0,
+        "paths_listed": 22,
+        "paths_with_value_or_withheld": 22
+      }
+    },
+    "rows_total": 117,
+    "baseline_total": 117,
+    "outside_baseline_total": 0,
+    "paths_listed_total": 124,
+    "paths_with_value_or_withheld_total": 124,
+    "concept_rows": 102,
+    "rows_by_basis": {
+      "exact_name": 1,
+      "proposed_by_similarity": 13,
+      "hand_checked": 0
+    },
+    "rows_single_ri": 88,
+    "review_rows_by_batch": {
+      "1": 14,
+      "2": 0
+    },
+    "review_pairs": 23,
+    "deims_populated_zero_fill": 6
+  }
+}

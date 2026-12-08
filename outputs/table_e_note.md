@@ -15,13 +15,13 @@ Grouping: exact `canonical_concept` text, no cross-RI map. 116 concept groups.
 
 Groups that have a row in more than one RI: 1 (`identifier`).
 
-`canonical_concept` in Table A is each RI's own field name, reused verbatim from `final_field_comparison.csv`; no cross-RI concept map is in the repository yet (Table D). With exact-name grouping a group can be populated in more than one RI only when two RIs use the same field name, which does not show that the fields mean the same. A hand-checked grouping can be passed with `--concept-map` (`ri,canonical_concept,concept_group`) and the table is recomputed.
+`canonical_concept` in Table A is each RI's own field name, reused verbatim from `final_field_comparison.csv`; no hand_checked cross-RI map is in the repository yet (Table D, `outputs/table_d_concepts.csv`). With exact-name grouping a group can be populated in more than one RI only when two RIs use the same field name, which does not show that the fields mean the same. The hand_checked rows of a Table D file can be passed with `--concept-map` and the table is recomputed.
 
 ## 2. Row coverage per RI (not blended)
 
 | RI | rows | rows with in_scope true | populated | empty_in_source | not_offered | excluded_by_rule | populated / rows | populated / in-scope rows |
 |---|---|---|---|---|---|---|---|---|
-| DEIMS | 81 | 81 | 64 | 0 | 0 | 17 | 79.0% | 79.0% |
+| eLTER (via DEIMS-SDR) | 81 | 81 | 64 | 0 | 0 | 17 | 79.0% | 79.0% |
 | ICOS | 20 | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% |
 | ACTRIS | 16 | 16 | 13 | 3 | 0 | 0 | 81.2% | 81.2% |
 
@@ -33,7 +33,7 @@ Records with a non-empty value divided by records in the fetch; per-row values a
 
 | RI | records in fetch | populated rows with a fill rate | median fill rate | rows at 100% | rows below 50% |
 |---|---|---|---|---|---|
-| DEIMS | 20 | 64 | 65.0% | 13 | 22 |
+| eLTER (via DEIMS-SDR) | 20 | 64 | 65.0% | 13 | 22 |
 | ICOS | 541 | 20 | 30.0% | 3 | 11 |
 | ACTRIS | 1524 | 13 | 100.0% | 7 | 2 |
 
@@ -41,10 +41,10 @@ Records with a non-empty value divided by records in the fetch; per-row values a
 ## Caveats
 
 - Single fetch dated 2026-12-07; ICOS 541 stations, ACTRIS 1,524 facilities (committed counts in `outputs/widened_fetch_run.json`).
-- Different populations: DEIMS fill rates cover the 20 Finnish sites only, while ICOS (541 stations) and ACTRIS (1,524 facilities) cover the full widened fetch. Do not quote their medians side by side.
+- Different populations: eLTER (via DEIMS-SDR) fill rates cover the 20 Finnish sites only, while ICOS (541 stations) and ACTRIS (1,524 facilities) cover the full widened fetch. Do not quote their medians side by side.
 - Coverage means a path is present with a non-empty value (`None`, empty string and null do not count), not that the content is correct.
-- DEIMS has a richer detail endpoint, so raw row counts compare API verbosity, not metadata quality.
-- DEIMS `excluded_by_rule` rows are present in the source but withheld by the prose/contact/geometry rule; they are not counted as populated, so DEIMS coverage is a lower bound on what the source offers.
+- DEIMS-SDR has a richer detail endpoint, so raw row counts compare API verbosity, not metadata quality.
+- eLTER (via DEIMS-SDR) `excluded_by_rule` rows are present in the source but withheld by the prose/contact/geometry rule; they are not counted as populated, so eLTER (via DEIMS-SDR) coverage is a lower bound on what the source offers.
 - ICOS and ACTRIS fill rates use the record counts of the widened fetch; for a concept that matches several paths (for example ACTRIS `extra_metadata`) the best-covered path is used.
 - ICOS: 23 further raw paths of the widened fetch are outside the 117-row Table A and are not scored here.
 - Contact fields are counted by presence only; no value appears in any Table E output.

@@ -1,6 +1,6 @@
 # Table E (Finland-only): record fill rates (single fetch dated 2026-12-07)
 
-Headline rule: `country == 'FI'` for ICOS and ACTRIS, and the 20 Finnish sites for DEIMS.
+Headline rule: `country == 'FI'` for ICOS and ACTRIS, and the 20 Finnish sites for eLTER (via DEIMS-SDR).
 
 ## Box-only country breakdown
 
@@ -13,7 +13,7 @@ Bounding box: `lat` [59.8, 70.1], `lon` [19.5, 31.6]. All box-only records (`in_
 
 | RI | records | populated rows | median fill rate | rows at 100% | rows below 50% |
 |---|---|---|---|---|---|
-| DEIMS | 20 | 64 | 65.0% | 13 | 22 |
+| eLTER (via DEIMS-SDR) | 20 | 64 | 65.0% | 13 | 22 |
 | ICOS | 25 | 20 | 62.0% | 6 | 4 |
 | ACTRIS | 42 | 13 | 100.0% | 10 | 2 |
 
@@ -21,6 +21,6 @@ Bounding box: `lat` [59.8, 70.1], `lon` [19.5, 31.6]. All box-only records (`in_
 
 | RI | records | populated rows | median fill rate | rows at 100% | rows below 50% |
 |---|---|---|---|---|---|
-| DEIMS | 20 | 64 | 65.0% | 13 | 22 |
+| eLTER (via DEIMS-SDR) | 20 | 64 | 65.0% | 13 | 22 |
 | ICOS | 37 | 20 | 48.6% | 6 | 10 |
 | ACTRIS | 82 | 13 | 100.0% | 10 | 2 |
